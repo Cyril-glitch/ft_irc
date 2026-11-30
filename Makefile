@@ -8,7 +8,9 @@ OBJ_DIR = obj
 SRC = src/main.cpp \
 	  src/mainUtils.cpp \
 	  src/Server.cpp \
-	  src/Client.cpp
+	  src/Client.cpp \
+	  src/Channel.cpp \
+	  src/Commandhandler.cpp 
 
 OBJ = $(addprefix $(OBJ_DIR)/, $(notdir $(SRC:.cpp=.o)))
 

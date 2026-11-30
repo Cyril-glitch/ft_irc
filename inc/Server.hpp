@@ -6,7 +6,7 @@
 /*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 17:02:59 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/11/27 15:31:24 by cycolonn         ###   ########.fr       */
+/*   Updated: 2026/11/30 20:00:06 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,14 +52,17 @@ class Server
         typedef typename std::map<std::string, Channel*>::iterator channel_iterator;
 
  
-        std::string getClientPassword(Client &client) const;
+        std::string getPassword() const;
         Client* getClientByFd(int fd);
         Client* getClientByNickName(const std::string &nickname);
-        //Channel* getChannel(const std::string& name);
+        Channel* getChannel(const std::string& name);
 
-        //void    createChannel(const std::string& name, Client* creator);
-        //void    removeEmptyChan(const std::string& name);
-        //void    disconnectClient(int fd);
+        bool isValideNickname(std::string nickname);
+        bool isNickInUse(std::string nickname);
+        
+        void    createChannel(const std::string& name, Client* creator);
+        void    removeEmptyChan(const std::string& name);
+
 
         private:
 
@@ -70,30 +73,28 @@ class Server
         std::vector<struct pollfd> _pollFds;
         std::map<int, Client*> _clients;
         std::map<std::string, Channel*> _channels;
-        //CommandHandler _cmdHandler;
+        CommandHandler _cmdHandler;
 
         Server(const Server &src);
         Server& operator=(const Server &rhs);
-
-        void acceptNewClient();
-        int receiveFromClient(int fd, Client *client);
-        int sendToClient(int fd, Client *client);
-        
-        bool isConnectedClient(int fd);
-        void disconnectClient(int fd, Client *client);
-
-        /*
-        void closeClientsMap();
-        void closeChannelsMap();
-        void closeFds();
-        */
 
         void createSocket();
         void setSocket();
         void bindSocket();
         void addPollFds(int fd);
-
         void setPollEvents();
+
+        void acceptNewClient();
+        int receiveFromClient(int fd, Client *client);
+        int sendToClient(int fd, Client *client);   
+        bool isConnectedClient(int fd);
+        void disconnectClient(int fd, Client *client);
+
+        void closeClientsMap();
+        void closeChannelsMap();
+        void closeFds();
+
+                
 };
 
 #endif

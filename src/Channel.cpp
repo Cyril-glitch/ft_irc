@@ -6,20 +6,19 @@
 /*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/27 13:03:48 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/11/27 18:27:42 by cycolonn         ###   ########.fr       */
+/*   Updated: 2026/11/30 21:42:26 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../inc/Channel.hpp"
 
 //Cannonic Form
-Channel::Channel() : _name("") , _topic(""), _inviteOnly(false) , _topicRestricted(false), _key(""), _userLimit(0)
+Channel::Channel() : _name("") , _topic(""), _count(0), _inviteOnly(false) , _topicRestricted(false), _key(""), _userLimit(0) 
 {
 }
 
-Channel::Channel(const std::string &name) : Channel()
+Channel::Channel(const std::string &name) : _name(name) , _topic(""), _count(0), _inviteOnly(false) , _topicRestricted(false), _key(""), _userLimit(0)
 {
-    _name = name;
 }
 
 Channel::Channel(const Channel &src)
@@ -33,14 +32,18 @@ Channel::~Channel()
 
 Channel& Channel::operator=(const Channel &rhs)
 {
-    _name = rhs._name;
-    _topic = rhs._topic;
-    _members = rhs._members;
-    _operators = rhs._operators;
-    _guests = rhs._guests;
-    _inviteOnly = rhs._inviteOnly;
-    _key = rhs._key;
-    _userLimit = rhs._userLimit;
+    if (this != &rhs)
+    {
+        _name = rhs._name;
+        _topic = rhs._topic;
+        _members = rhs._members;
+        _operators = rhs._operators;
+        _guests = rhs._guests;
+        _inviteOnly = rhs._inviteOnly;
+        _key = rhs._key;
+        _userLimit = rhs._userLimit;
+    }
+    return *this;
 }
 
 //Get member statut
@@ -63,6 +66,7 @@ bool Channel::isInvited(int fd) const
 void Channel::addMember(int fd, Client *client)
 {
     _members[fd] = client;
+    _count ++;
 }
 
 void Channel::removeMember(int fd)
@@ -91,7 +95,7 @@ void Channel::removeOperator(int fd)
     _operators.erase(fd);
 }
 
-void Channel::removeUser(int fd, Client *client)
+void Channel::removeUser(int fd)
 {
     if (isMember(fd)) removeMember(fd);
     if (isInvited(fd)) removeInvited(fd);
@@ -122,7 +126,7 @@ std::string Channel::getModeString() const
     if (_topicRestricted) mode += "t";
     if (!_key.empty()) mode += "k";
     if (_userLimit) mode += "l"; 
-    if (mode.size() > 2) return "";
+    if (mode == "+") return "";
     return mode;
 }
 
@@ -133,6 +137,21 @@ size_t Channel::getUserLimit() const
 size_t Channel::getClientCount() const
 {
     return  _members.size();
+}
+
+std::string Channel::getNamesList() const
+{
+    client_const_iterator it = _members.begin();
+    std::string list = it->second->get_username() + '\n';
+    
+    for (size_t i = 1; i < _count ; i++)
+    {
+        it++;
+        list += it->second->get_username();
+        if (i < _count - 1)
+            list += '\n';
+    }
+    return list;
 }
 
 bool Channel::isInviteOnly() const
@@ -172,7 +191,7 @@ void Channel::setUserLimit(size_t limit)
 }
 
 //Displays
-void Channel::broadcast(const std::string &message, int excludeFd = -1)
+void Channel::broadcast(const std::string &message, int excludeFd)
 {
     client_iterator it = _members.begin();
 

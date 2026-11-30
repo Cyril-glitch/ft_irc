@@ -6,11 +6,14 @@
 /*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 16:09:50 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/11/26 19:15:34 by cycolonn         ###   ########.fr       */
+/*   Updated: 2026/11/30 21:21:45 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../inc/Server.hpp"
+
+/*-----------------------------------------------------------------------------------------------------------*/
+//CANONIC FORM
 
 Server::Server() : _port(6667) , _serverFd(-1)
 {
@@ -74,7 +77,7 @@ Server& Server::operator=(const Server &rhs)
 }
 
 /*-----------------------------------------------------------------------------------------------------------*/
-//INIT
+//INIT SERVER SOCKET
 
 void Server::createSocket()
 {
@@ -138,7 +141,7 @@ void Server::init()
 
 
 /*-----------------------------------------------------------------------------------------------------------*/
-//RUN
+//RUN LOOP
 
 void Server::setPollEvents()
 {
@@ -184,7 +187,7 @@ void Server::run()
 
 
 /*-----------------------------------------------------------------------------------------------------------*/
-//RUN UTILS
+//HANDLE CLIENT
 
 void Server::acceptNewClient()
 {
@@ -205,7 +208,9 @@ void Server::acceptNewClient()
 
     /*creer le pollfd du nouveaux client*/
     addPollFds(clientFd);
+
     std::cout << "New client accepted at sock [" <<  clientFd << "] ✅\n";
+    _clients[clientFd]->set_nickname("client 1");
 }
 
 int Server::receiveFromClient(int fd, Client *client)
@@ -228,12 +233,8 @@ int Server::receiveFromClient(int fd, Client *client)
     /*On extrait et execute chaque lignes*/
     while (client->buf_complete())
     {
-        client->set_nickname("client 1");
         std::string line = client->getNextCommand();
-        std::cout << ICE_BLUE << client->get_nickname() << " 📨:\n" << RESET ; 
-        std::cout << line << "\n";
-        client->addToSendBuffer("coucou 👋 !");
-        //_cmdHandler.execute(*client , line);
+        _cmdHandler.execute(*this, *client , line);
     }
     return 1;
 }
@@ -256,12 +257,6 @@ int Server::sendToClient(int fd,Client *client)
     /*efface la partie du buffer qui a ete envoye*/
     client->clearSentBytes(bytesWrite);
     return 1;
-}
-
-bool Server::isConnectedClient(int fd)
-{ 
-    client_iterator it = _clients.find(fd);
-    return ((it != _clients.end()));
 }
 
 void Server::disconnectClient(int fd, Client *client)
@@ -295,9 +290,45 @@ void Server::disconnectClient(int fd, Client *client)
     }
 }
 
-std::string Server::getClientPassword(Client &client) const
+bool Server::isConnectedClient(int fd)
+{ 
+    client_iterator it = _clients.find(fd);
+    return ((it != _clients.end()));
+}
+
+bool isSpecial(char c)
 {
-    return client.get_password();
+    return (c == '[' || c == ']' || c == '\'' || c == '`' || c == '_' || c == '^' || c == '{' || c == '|' || c == '}');
+}
+
+
+bool Server::isValideNickname(std::string nickName)
+{     
+    if (nickName.empty() || nickName.size() > 9) return false;
+    for (size_t i = 0; i < nickName.size(); i++)
+    {
+        if (i == 0)
+            if (!(std::isalpha(nickName[i]) || isSpecial(nickName[i]))) return false; 
+        if (!(std::isalnum(nickName[i]) || isSpecial(nickName[i])) || nickName[i] == '-') return false; 
+    }
+    return true;
+}
+
+bool Server::isNickInUse(std::string nickName)
+{
+    client_iterator it = _clients.begin();
+    while (it != _clients.end())
+    {
+        if (it->second->get_nickname() == nickName) 
+            return true;
+        it++;
+    }
+    return false;
+}
+
+std::string Server::getPassword() const
+{
+    return _password;
 }
 
 Client* Server::getClientByFd(int fd)
@@ -320,7 +351,10 @@ Client* Server::getClientByNickName(const std::string &nickname)
     return NULL;
 }
 
-/*
+
+/*-----------------------------------------------------------------------------------------------------------*/
+//HANDLE CHANNNEL
+
 Channel* Server::getChannel(const std::string &name)
 {
     channel_iterator it = _channels.begin();
@@ -328,6 +362,7 @@ Channel* Server::getChannel(const std::string &name)
     {
         if (it->second->getName() == name)
             return it->second;
+        it++;
     }
     return NULL;
 }
@@ -337,8 +372,8 @@ void Server::createChannel(const std::string &name, Client *creator)
     if (getChannel(name)) return;
 
     Channel* newChan = new Channel(name);
-    newChan->addMember(creator);
-    newChan->addOperator(creator);
+    newChan->addMember(creator->get_fd(), creator);
+    newChan->addOperator(creator->get_fd(), creator);
 
     _channels[name]= newChan;
 }
@@ -352,4 +387,3 @@ void Server::removeEmptyChan(const std::string &name)
         _channels.erase(name);
     }
 }
-*/

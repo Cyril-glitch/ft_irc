@@ -6,7 +6,7 @@
 /*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 17:02:59 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/11/27 18:12:02 by cycolonn         ###   ########.fr       */
+/*   Updated: 2026/11/30 21:10:31 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,7 +44,7 @@ class Channel
         void addOperator(int fd, Client *client);
         void removeOperator(int fd);
 
-        void removeUser(int fd, Client *client);
+        void removeUser(int fd);
 
         /*Getters*/
         std::string getName() const;
@@ -53,6 +53,7 @@ class Channel
         std::string getModeString() const;
         size_t  getUserLimit() const;
         size_t getClientCount() const;        
+        std::string  getNamesList() const;
 
         bool isInviteOnly() const;
         bool isTopicRestricted() const;
@@ -68,7 +69,8 @@ class Channel
         void broadcast(const std::string&message, int excludeFd = -1);
 
         typedef typename std::map<std::string, Channel*>::iterator channel_iterator;
-        typedef typename std::map<int, Client*>::iterator client_iterator;
+        typedef std::map<int, Client *>::const_iterator client_const_iterator;
+        typedef std::map<int, Client *>::iterator client_iterator;
 
 
     private:
@@ -76,7 +78,7 @@ class Channel
         /*Channel info*/
         std::string _name;
         std::string _topic;
-        std::string _count;
+        size_t _count;
 
         /*Users list*/
         std::map<int, Client *> _members;
