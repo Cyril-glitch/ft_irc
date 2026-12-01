@@ -6,7 +6,7 @@
 /*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 17:02:59 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/11/18 17:32:35 by cycolonn         ###   ########.fr       */
+/*   Updated: 2026/11/30 19:04:43 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,15 +36,25 @@ class CommandHandler
 
         CommandHandler& operator=(const CommandHandler&rhs);
 
-        void execute(Server& Server, Client &client, const std::string input);
+        void execute(Server& Server, Client &client, const std::string &input);
         
         typedef void (CommandHandler::*CommandFunc)(Server& server, Client& client, const t_msg& msg);
-
-    private:
-
-        
+		
+    private:     
         t_msg _msg;
         std::map<std::string, CommandFunc> _cmds;
+
+
+        t_msg parse(const std::string &input);
+		void handlePass(Server& server, Client& client, const t_msg &msg);
+		void handleNick(Server& server, Client& client, const t_msg &msg);
+		void handleUser(Server& server, Client& client, const t_msg &msg);
+		void handleJoin(Server& server, Client& client, const t_msg &msg);
+		void handlePart(Server& server, Client& client, const t_msg &msg);
+		void handlePrivmsg(Server& server, Client& client, const t_msg &msg);
+		void handleKick(Server& server, Client& client, const t_msg &msg);
+		void handleInvite(Server& server, Client& client, const t_msg &msg);
+		void handleTopic(Server& server, Client& client, const t_msg &msg);
 };
 
 #endif
