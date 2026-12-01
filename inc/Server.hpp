@@ -16,10 +16,24 @@
 #include "Client.hpp"
 #include "Channel.hpp"
 #include "CommandHandler.hpp"
+#include "colors.hpp"
+
 #include <poll.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <fcntl.h>
+#include <stdexcept>
+#include <cstring>
+#include <cstdlib>
+
 #include <vector>
 #include <map>
+#include <unistd.h>
+#include <iostream>
 
+
+#include <errno.h>
 
 class Server
 {
@@ -35,34 +49,54 @@ class Server
 		void init();
 		void run();
 
-		std::string getPassword() const;
-		std::string getClientByFd(int fd);
-		std::string getClientByNickName(const std::string &nickname);
-		Channel* getChannel(const std::string &name);
+        typedef typename std::map<int, Client*>::iterator client_iterator;
+        typedef typename std::vector<struct pollfd>::iterator pollfd_iterator;
+        typedef typename std::map<std::string, Channel*>::iterator channel_iterator;
 
-		void	createChannel(const std::string& name, Client* creator);
-		void	removeChannelIfEmpty(const std::string& name);
-		void	disconnectClient(int fd, const std::string &reason);
  
-	private:
+        std::string getPassword() const;
+        Client* getClientByFd(int fd);
+        Client* getClientByNickName(const std::string &nickname);
+        Channel* getChannel(const std::string& name);
 
-		int _port;
-		int _serverFd;
-		std::string _password;
+        bool isValideNickname(std::string nickname);
+        bool isNickInUse(std::string nickname);
+        
+        void    createChannel(const std::string& name, Client* creator);
+        void    removeEmptyChan(const std::string& name);
 
-		std::vector<struct pollfd> _pollFds;
 
-		std::map<int, Client*> _Clients;
-		std::map<std::string, Channel*> _channels;
+        private:
 
-		CommandHandler _cmdHandler;
+        int _port;
+        int _serverFd;
+        std::string _password;
+        
+        std::vector<struct pollfd> _pollFds;
+        std::map<int, Client*> _clients;
+        std::map<std::string, Channel*> _channels;
+        CommandHandler _cmdHandler;
 
-		static bool _signalReceived;
+        Server(const Server &src);
+        Server& operator=(const Server &rhs);
 
-		void acceptNewClient();
-		void handleClientRead(int fd);
-		void handleClientWrite(int fd);
+        void createSocket();
+        void setSocket();
+        void bindSocket();
+        void addPollFds(int fd);
+        void setPollEvents();
 
+        void acceptNewClient();
+        int receiveFromClient(int fd, Client *client);
+        int sendToClient(int fd, Client *client);   
+        bool isConnectedClient(int fd);
+        void disconnectClient(int fd, Client *client);
+
+        void closeClientsMap();
+        void closeChannelsMap();
+        void closeFds();
+
+                
 };
 
 #endif

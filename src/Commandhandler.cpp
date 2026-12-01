@@ -412,8 +412,8 @@ void CommandHandler::handleKick(Server& server, Client& client, const t_msg &msg
 		channel->broadcast(":" + client.get_nickname() + " KICK " + channelName + " " + targetName + "\r\n");
 	
 	/*Retrait membre et, le cas echeant le channel*/
-	channel->removeMember(target);
-	server.removeChannelIfEmpty(channelName);
+	channel->removeMember(target->get_fd());
+	server.removeEmptyChan(channelName);
 }
 
 void CommandHandler::handleInvite(Server& server, Client& client, const t_msg &msg)
