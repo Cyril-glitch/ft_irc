@@ -6,7 +6,7 @@
 /*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 17:02:59 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/11/27 15:02:29 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/01 15:32:08 by gbenaroc         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,7 +42,7 @@ class Server
 
 		void	createChannel(const std::string& name, Client* creator);
 		void	removeChannelIfEmpty(const std::string& name);
-		void	disconnectClient(int fd);
+		void	disconnectClient(int fd, const std::string &reason);
  
 	private:
 

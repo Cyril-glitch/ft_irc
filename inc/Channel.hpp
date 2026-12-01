@@ -6,7 +6,7 @@
 /*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 17:02:59 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/11/27 14:38:02 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/01 12:21:43 by gbenaroc         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -64,6 +64,7 @@ class Channel
 		void setTopicRestricted(bool state);
 		void setKey(const std::string key);
 		void setUserLimit(size_t limit);
+		void setInviteOnly(bool state);
 
 		/*Displays*/
 		void broadcast(const std::string&message, int excludeFd = -1);

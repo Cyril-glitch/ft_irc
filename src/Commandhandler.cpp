@@ -6,12 +6,13 @@
 /*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/26 13:18:25 by gbenaroc          #+#    #+#             */
-/*   Updated: 2026/11/27 18:30:25 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/01 15:46:59 by gbenaroc         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../inc/CommandHandler.hpp"
 #include "../inc/Server.hpp"
+#include <cstdlib>
 
 static void sendError(Client &client, const std::string &code, const std::string &msg)
 {
@@ -66,18 +67,15 @@ void CommandHandler::execute(Server& server, Client& client, const std::string &
 		handleInvite(server, client, msg);
 	else if (msg.command == "TOPIC")
 		handleTopic(server, client, msg);
-else if (msg.command == "MODE")
-;  // TODO
-else if (msg.command == "QUIT")
-;  // TODO
-else if (msg.command == "PING")
-;  // TODO
-	/*else if (msg.command == "MODE")
+	else if (msg.command == "MODE")
 		handleMode(server, client, msg);
-	else if (msg.command == "QUIT")
-		// appeler fonction QUIT
 	else if (msg.command == "PING")
-		// appeler fonction PING*/
+		handlePing(server, client, msg);
+	else if (msg.command == "QUIT")
+	{
+		handleQuit(server, client, msg);
+		return;	
+	}
 	else
 		sendError(client, "421", msg.command + " :Unknown command");
 	if (!wasRegistered && client.isRegistered())
@@ -119,7 +117,8 @@ void CommandHandler::handleNick(Server& server, Client& client, const t_msg &msg
 	}	
 	if (server.isNickInUse(msg.params))
 	{
-		sendError(client, "433", msg.params + " :Nickname is already in use");		return;
+		sendError(client, "433", msg.params + " :Nickname is already in use");
+		return;
 	}
 	//informe les autres users d'un changement de nickname
 	if (client.isRegistered())
@@ -134,6 +133,7 @@ void CommandHandler::handleNick(Server& server, Client& client, const t_msg &msg
 
 void CommandHandler::handleUser(Server& server, Client& client, const t_msg &msg)
 {	
+	(void)server;
 	if (msg.params == "")
 	{
 		sendError(client, "461", "USER :Not enough parameters");
@@ -193,7 +193,7 @@ void CommandHandler::handleJoin(Server& server, Client& client, const t_msg &msg
 	else
 	{
 		/*vérifier si le mode i(nvite) est actif*/
-		if(channel->isInviteOnly() && !channel->isInvited(client.get_fd(), &client))
+		if(channel->isInviteOnly() && !channel->isInvited(client.get_fd()))
 		{
 			sendError(client, "473", "JOIN :Invite only");
 			return;
@@ -265,9 +265,9 @@ void CommandHandler::handlePart(Server& server, Client& client, const t_msg &msg
 	}
 	/*Presence d un message dans la commande PART?*/
 	if (!message.empty())
-    	channel->broadcast(":" + client.get_nickname() + " PART " + channelName + " " + message + "\r\n");
+		channel->broadcast(":" + client.get_nickname() + " PART " + channelName + " " + message + "\r\n");
 	else
-    	channel->broadcast(":" + client.get_nickname() + " PART " + channelName + "\r\n");
+		channel->broadcast(":" + client.get_nickname() + " PART " + channelName + "\r\n");
 	
 	/*Retrait membre et, le cas echeant le channel*/
 	channel->removeMember(&client);
@@ -496,7 +496,7 @@ void CommandHandler::handleTopic(Server& server, Client& client, const t_msg &ms
 	}
 	/*retrait des : pour le topic*/
 	if (!newTopic.empty() && newTopic[0] == ':')
-        newTopic = newTopic.substr(1);
+		newTopic = newTopic.substr(1);
 	
 	/*Si channel n'existe pas, message d'erreur*/
 	Channel* channel = server.getChannel(channelName);
@@ -529,7 +529,7 @@ void CommandHandler::handleTopic(Server& server, Client& client, const t_msg &ms
 	/*Message de TOPIC*/
 	channel->broadcast(":" + client.get_nickname() + " TOPIC " + channelName + " :" + newTopic + "\r\n");
 }
-/*
+
 void CommandHandler::handleMode(Server& server, Client& client, const t_msg &msg)
 {
 	if (msg.params == "")
@@ -542,32 +542,189 @@ void CommandHandler::handleMode(Server& server, Client& client, const t_msg &msg
 		sendError(client, "403", msg.params + " :No such channel");
 		return;
 	}
-	
+
 	size_t spaceOne = msg.params.find(" ");
+	std::string channelName;
+	if (spaceOne != std::string::npos)
+		channelName = msg.params.substr(0, spaceOne);
+	else
+		channelName = msg.params;
+
+	Channel* channel = server.getChannel(channelName);
+	if (!channel)
+	{
+		sendError(client, "403", channelName + " :No such channel");
+		return;
+	}
+	if (!channel->isMember(client.get_fd()))
+	{
+		sendError(client, "442", channelName + " :You're not on that channel");
+		return;
+	}
+	
+	/*Mode?*/
 	if (spaceOne == std::string::npos)
 	{
-		std::string channelName;
-		channelName = msg.params;
 		client.addToSendBuffer(":ircserv 324 " + client.get_nickname() + " " + channelName + " " + channel->getModeString() + "\r\n");
+		return;
 	}
-	//Extrait le nom du channel
-	
-	
 	std::string mode;
 	std::string param;
-	
 	std::string restOne = msg.params.substr(spaceOne + 1);
-	
 	size_t spaceTwo = restOne.find(" ");
 	if (spaceTwo != std::string::npos)
 	{
-		targetName = restOne.substr(0, spaceTwo);
+		mode = restOne.substr(0, spaceTwo);
 		std::string restTwo = restOne.substr(spaceTwo + 1);
-		if (!restTwo.empty() && restTwo[0] == ':')
-			reason = restTwo.substr(1);
+		if (!restTwo.empty())
+			param = restTwo;
 	}
 	else
-		targetName = restOne;
-*/
+		mode = restOne;
 
-		
+	if (!channel->isOperator(client.get_fd()))
+	{
+		sendError(client, "482", channelName + " :You're not channel operator");
+		return;
+	}
+
+	/*handle mode*/
+	if (mode == "+i")
+	{
+		channel->setInviteOnly(1);
+		channel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + "\r\n");
+	}
+	else if (mode == "-i")
+	{
+		channel->setInviteOnly(0);
+		channel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + "\r\n");
+	}
+	else if (mode == "+t")
+	{
+		channel->setTopicRestricted(1);
+		channel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + "\r\n");
+	}
+	else if (mode == "-t")
+	{
+		channel->setTopicRestricted(0);
+		channel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + "\r\n");
+	}
+	else if (mode == "+k")
+	{
+		if (param.empty())
+		{
+			sendError(client, "461", "MODE :Not enough parameters");
+			return;
+		}
+		else
+		{
+			channel->setKey(param);
+			channel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + " " + param + "\r\n");
+		}
+	}
+	else if (mode == "-k")
+	{
+		channel->setKey("");
+		channel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + "\r\n");
+	}
+	else if (mode == "+l")
+	{
+		if (param.empty())
+		{
+			sendError(client, "461", "MODE :Not enough parameters");
+			return;
+		}
+		else
+		{
+			int limit = atoi(param.c_str());
+			if(limit > 0)
+			{
+				channel->setUserLimit(limit);
+				channel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + " " + param + "\r\n");
+			}
+			else
+			{
+				sendError(client, "461", "MODE :Invalid limit");
+				return;
+			}
+		}
+	}
+	else if (mode == "-l")
+	{
+		channel->setUserLimit(0);
+		channel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + "\r\n");
+	}
+	else if (mode == "+o")
+	{
+		if (param.empty())
+		{
+			sendError(client, "461", "MODE :Not enough parameters");
+			return;
+		}
+		else
+		{
+			Client* target = server.getClientByNickName(param);
+			if(!target)
+			{
+				sendError(client, "401", param + " :No such nick");
+				return;
+			}
+			if(!channel->isMember(target->get_fd()))
+			{
+				sendError(client, "441", param + " " + channelName + " :They aren't on that channel");
+				return;
+			}
+			channel->addOperator(target);
+			channel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + " " + param + "\r\n");
+		}
+	}
+	else if (mode == "-o")
+	{
+		if (param.empty())
+		{
+			sendError(client, "461", "MODE :Not enough parameters");
+			return;
+		}
+		else
+		{
+			Client* target = server.getClientByNickName(param);
+			if(!target)
+			{
+				sendError(client, "401", param + " :No such nick");
+				return;
+			}
+			if(!channel->isMember(target->get_fd()))
+			{
+				sendError(client, "441", param + " " + channelName + " :They aren't on that channel");
+				return;
+			}
+			channel->removeOperator(target);
+			channel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + " " + param + "\r\n");
+		}
+	}
+	else
+		sendError(client, "472", mode + " :is unknown mode char");
+}
+
+void CommandHandler::handlePing(Server& server, Client& client, const t_msg &msg)
+{
+	(void)server;
+	if (msg.params == "")
+	{
+		sendError(client, "461", "PING :Not enough parameters");
+		return;
+	}
+	client.addToSendBuffer(":ircserv PONG " + msg.params + "\r\n");	
+}
+
+void CommandHandler::handleQuit(Server& server, Client& client, const t_msg &msg)
+{
+	std::string reason;
+	if (msg.params.empty())
+		reason = "Leaving";	
+	else 
+		reason = msg.params;
+	if(!reason.empty() && reason[0] == ':')
+		reason = reason.substr(1);
+	server.disconnectClient(client.get_fd(), reason);
+}
