@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
+/*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 17:02:59 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/11/30 20:00:06 by cycolonn         ###   ########.fr       */
+/*   Updated: 2026/12/01 15:32:08 by gbenaroc         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,15 +37,17 @@
 
 class Server
 {
-    public:
+	public:
 
-        Server();
-        Server(int port, const std::string& password);
-        ~Server();
+		Server();
+		Server(int port, const std::string& password);
+		Server(const Server &src);
+		~Server();
 
+		Server& operator=(const Server &rhs);
 
-        void init();
-        void run();
+		void init();
+		void run();
 
         typedef typename std::map<int, Client*>::iterator client_iterator;
         typedef typename std::vector<struct pollfd>::iterator pollfd_iterator;

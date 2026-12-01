@@ -3,15 +3,18 @@
 /*                                                        :::      ::::::::   */
 /*   Channel.cpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
+/*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/27 13:03:48 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/11/30 21:42:26 by cycolonn         ###   ########.fr       */
+/*   Created: 2026/12/01 12:22:14 by gbenaroc          #+#    #+#             */
+/*   Updated: 2026/12/01 15:37:03 by gbenaroc         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../inc/Channel.hpp"
 
+void Channel::setInviteOnly(bool state)
+{
+	_inviteOnly = state;
 //Cannonic Form
 Channel::Channel() : _name("") , _topic(""), _count(0), _inviteOnly(false) , _topicRestricted(false), _key(""), _userLimit(0) 
 {
