@@ -6,7 +6,7 @@
 /*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 16:09:50 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/11/30 21:21:45 by cycolonn         ###   ########.fr       */
+/*   Updated: 2026/12/01 16:38:08 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -175,13 +175,13 @@ void Server::run()
         {
             if (receiveFromClient(_pollFds[i].fd, _clients[_pollFds[i].fd]) == -1)
             {
-                disconnectClient(_pollFds[i].fd, _clients[_pollFds[i].fd]), --i;
+                disconnectClient(_pollFds[i].fd, "error: recv()."), --i;
                 continue;
             }
         }
         if (_pollFds[i].revents & POLLOUT)
             if (sendToClient(_pollFds[i].fd, _clients[_pollFds[i].fd]) == -1)
-                disconnectClient(_pollFds[i].fd, _clients[_pollFds[i].fd]), --i;
+                disconnectClient(_pollFds[i].fd, "error: send()"), --i;
     }
 }
 
@@ -259,15 +259,9 @@ int Server::sendToClient(int fd,Client *client)
     return 1;
 }
 
-void Server::disconnectClient(int fd, Client *client)
+void Server::disconnectClient(int fd, std::string reason)
 {
-    (void)client;
-    /*retire le client des channel*/
-    //channel_iterator it = _channels.begin();
-    //while (it != _channels.end())
-        //it->second->removeUser(fd, client);
-    
-    
+ 
     /*retire la socket du client*/
     for (size_t i = 1; i < _pollFds.size(); ++i)
     {
@@ -288,6 +282,7 @@ void Server::disconnectClient(int fd, Client *client)
         delete itc->second;
         _clients.erase(itc);
     }
+    std::cout << reason << "\n";
 }
 
 bool Server::isConnectedClient(int fd)

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Channel.hpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
+/*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 17:02:59 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/12/01 12:21:43 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/01 16:28:05 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,19 +33,19 @@ class Channel
 		bool isMember(int fd) const;
 		bool isOperator(int fd) const;
 		bool isInvited(int fd) const;
-		/*bool isMember(int, Client *client) const;
-		bool isOperator(int, Client *client) const;
-		bool isInvited(int, Client *client) const;*/
 
 		/*Add clients*/
-		void addMember(Client *client);
-		void removeMember(Client *client);
+		void addMember(int fd, Client *client);
+		void removeMember(int fd);
 
 		void addInvited(int fd, Client *client);
-		void removeInvited(int fd, Client *client);
+		void removeInvited(int fd);
 
-		void addOperator(Client *client);
-		void removeOperator(Client *client);
+		void addOperator(int fd, Client *client);
+		void removeOperator(int fd);
+
+
+		void removeUser(int fd);
 
 		/*Getters*/
 		std::string getName() const;
@@ -58,6 +58,7 @@ class Channel
 
 		bool isInviteOnly() const;
 		bool isTopicRestricted() const;
+		bool isEmpty() const;
 
 		/*Setters*/
 		void setTopic(const std::string &topic);
@@ -69,11 +70,16 @@ class Channel
 		/*Displays*/
 		void broadcast(const std::string&message, int excludeFd = -1);
 
+		typedef typename std::map<std::string, Channel*>::iterator channel_iterator;
+        typedef std::map<int, Client *>::const_iterator client_const_iterator;
+        typedef std::map<int, Client *>::iterator client_iterator;
+
 	private:
 
 		/*Channel info*/
 		std::string _name;
 		std::string _topic;
+		size_t _count;
 
 		/*Users list*/
 		std::map<int, Client *> _members;

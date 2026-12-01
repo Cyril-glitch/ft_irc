@@ -3,18 +3,16 @@
 /*                                                        :::      ::::::::   */
 /*   Channel.cpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
+/*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 12:22:14 by gbenaroc          #+#    #+#             */
-/*   Updated: 2026/12/01 15:37:03 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/01 16:28:56 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../inc/Channel.hpp"
 
-void Channel::setInviteOnly(bool state)
-{
-	_inviteOnly = state;
+
 //Cannonic Form
 Channel::Channel() : _name("") , _topic(""), _count(0), _inviteOnly(false) , _topicRestricted(false), _key(""), _userLimit(0) 
 {
@@ -74,8 +72,7 @@ void Channel::addMember(int fd, Client *client)
 
 void Channel::removeMember(int fd)
 {
-    _members.erase(fd);
-    
+    _members.erase(fd);  
 }
 
 void Channel::addInvited(int fd, Client *client)
@@ -173,7 +170,7 @@ bool Channel::isEmpty() const
 }
 
 //Setters
-void Channel::setTopic(std::string topic)
+void Channel::setTopic(const std::string &topic)
 {
     _topic = topic; 
 }
@@ -191,6 +188,11 @@ void Channel::setKey(const std::string key)
 void Channel::setUserLimit(size_t limit)
 {
     _userLimit = limit;
+}
+
+void Channel::setInviteOnly(bool state)
+{
+	_inviteOnly = state;
 }
 
 //Displays

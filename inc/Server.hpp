@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
+/*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 17:02:59 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/12/01 15:32:08 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/01 16:29:49 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,6 +65,7 @@ class Server
         void    createChannel(const std::string& name, Client* creator);
         void    removeEmptyChan(const std::string& name);
 
+        void disconnectClient(int fd, std::string reason);
 
         private:
 
@@ -76,10 +77,7 @@ class Server
         std::map<int, Client*> _clients;
         std::map<std::string, Channel*> _channels;
         CommandHandler _cmdHandler;
-
-        Server(const Server &src);
-        Server& operator=(const Server &rhs);
-
+    
         void createSocket();
         void setSocket();
         void bindSocket();
@@ -90,7 +88,6 @@ class Server
         int receiveFromClient(int fd, Client *client);
         int sendToClient(int fd, Client *client);   
         bool isConnectedClient(int fd);
-        void disconnectClient(int fd, Client *client);
 
         void closeClientsMap();
         void closeChannelsMap();

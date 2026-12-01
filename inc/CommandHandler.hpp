@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   CommandHandler.hpp                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
+/*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 17:02:59 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/12/01 15:36:44 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/01 16:40:23 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,6 +41,10 @@ class CommandHandler
 		typedef void (CommandHandler::*CommandFunc)(Server& server, Client& client, const t_msg& msg);
 		
 	private:
+
+		t_msg _msg;
+		std::map<std::string, CommandFunc> _cmds;
+
 		t_msg parse(const std::string &input);
 		
 		void handlePass(Server& server, Client& client, const t_msg &msg);

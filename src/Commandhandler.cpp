@@ -3,16 +3,38 @@
 /*                                                        :::      ::::::::   */
 /*   Commandhandler.cpp                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
+/*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/26 13:18:25 by gbenaroc          #+#    #+#             */
-/*   Updated: 2026/12/01 15:46:59 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/01 16:39:32 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../inc/CommandHandler.hpp"
 #include "../inc/Server.hpp"
 #include <cstdlib>
+
+CommandHandler::CommandHandler()
+{
+}
+
+CommandHandler::CommandHandler(const CommandHandler &src) : _msg(src._msg), _cmds(src._cmds)
+{
+}
+
+CommandHandler::~CommandHandler()
+{
+}
+
+CommandHandler &CommandHandler::operator=(const CommandHandler &rhs)
+{
+	if (this != &rhs)
+	{
+		_msg = rhs._msg;
+		_cmds = rhs._cmds;
+	}
+	return *this;
+}
 
 static void sendError(Client &client, const std::string &code, const std::string &msg)
 {
@@ -210,7 +232,7 @@ void CommandHandler::handleJoin(Server& server, Client& client, const t_msg &msg
 			sendError(client, "471", "JOIN :Channel is full");
 			return;
 		}
-		channel->addMember(&client);
+		channel->addMember(client.get_fd(),&client);
 	}
 	/*récupérer le topic*/
 	channel->broadcast(":" + client.get_nickname() + " JOIN " + channelName + "\r\n");
@@ -270,8 +292,8 @@ void CommandHandler::handlePart(Server& server, Client& client, const t_msg &msg
 		channel->broadcast(":" + client.get_nickname() + " PART " + channelName + "\r\n");
 	
 	/*Retrait membre et, le cas echeant le channel*/
-	channel->removeMember(&client);
-	server.removeChannelIfEmpty(channelName);
+	channel->removeMember(client.get_fd());
+	server.removeEmptyChan(channelName);
 }
 
 void CommandHandler::handlePrivmsg(Server& server, Client& client, const t_msg &msg)
@@ -674,7 +696,7 @@ void CommandHandler::handleMode(Server& server, Client& client, const t_msg &msg
 				sendError(client, "441", param + " " + channelName + " :They aren't on that channel");
 				return;
 			}
-			channel->addOperator(target);
+			channel->addOperator(target->get_fd(),target);
 			channel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + " " + param + "\r\n");
 		}
 	}
@@ -698,7 +720,7 @@ void CommandHandler::handleMode(Server& server, Client& client, const t_msg &msg
 				sendError(client, "441", param + " " + channelName + " :They aren't on that channel");
 				return;
 			}
-			channel->removeOperator(target);
+			channel->removeOperator(target->get_fd());
 			channel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + " " + param + "\r\n");
 		}
 	}
