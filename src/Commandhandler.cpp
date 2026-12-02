@@ -6,7 +6,7 @@
 /*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/26 13:18:25 by gbenaroc          #+#    #+#             */
-/*   Updated: 2026/12/02 16:32:27 by cycolonn         ###   ########.fr       */
+/*   Updated: 2026/12/02 17:02:13 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -81,6 +81,8 @@ void CommandHandler::execute(Server& server, Client& client, const std::string &
 		handleUser(server, client, msg);
 	else if (msg.command == "JOIN")
 		handleJoin(server, client, msg);
+	else if (msg.command == "PART")
+		handlePart(server, client, msg);
 	else if (msg.command == "PRIVMSG")
 		handlePrivmsg(server, client, msg);
 	else if (msg.command == "KICK")
