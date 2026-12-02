@@ -6,7 +6,7 @@
 /*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 12:22:14 by gbenaroc          #+#    #+#             */
-/*   Updated: 2026/12/01 16:28:56 by cycolonn         ###   ########.fr       */
+/*   Updated: 2026/12/02 17:30:11 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -143,14 +143,11 @@ std::string Channel::getNamesList() const
 {
     client_const_iterator it = _members.begin();
     std::string list = it->second->get_username() + '\n';
-    
-    for (size_t i = 1; i < _count ; i++)
+    while (it != _members.end())
     {
+        list += it->second->get_username() + '\n';
         it++;
-        list += it->second->get_username();
-        if (i < _count - 1)
-            list += '\n';
-    }
+    } 
     return list;
 }
 
