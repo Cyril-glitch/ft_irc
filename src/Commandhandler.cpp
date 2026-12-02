@@ -6,7 +6,7 @@
 /*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/26 13:18:25 by gbenaroc          #+#    #+#             */
-/*   Updated: 2026/12/01 16:39:32 by cycolonn         ###   ########.fr       */
+/*   Updated: 2026/12/02 16:32:27 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -217,19 +217,19 @@ void CommandHandler::handleJoin(Server& server, Client& client, const t_msg &msg
 		/*vérifier si le mode i(nvite) est actif*/
 		if(channel->isInviteOnly() && !channel->isInvited(client.get_fd()))
 		{
-			sendError(client, "473", "JOIN :Invite only");
+			sendError(client, "473", channelName + " :Cannot join channel (+i)");
 			return;
 		}
 		/*vérifier la key*/
 		if(!channel->getKey().empty() && channel->getKey() != key)
 		{
-			sendError(client, "475", "JOIN :Wrong key");
+			sendError(client, "475", channelName + " :Cannot join channel (+k)");
 			return;
 		}
 		/*vérifier la limite users*/
 		if(channel->getUserLimit() > 0 && channel->getClientCount() >= channel->getUserLimit())
 		{
-			sendError(client, "471", "JOIN :Channel is full");
+			sendError(client, "471", channelName + " :Cannot join channel (+l)");
 			return;
 		}
 		channel->addMember(client.get_fd(),&client);
@@ -666,7 +666,7 @@ void CommandHandler::handleMode(Server& server, Client& client, const t_msg &msg
 			}
 			else
 			{
-				sendError(client, "461", "MODE :Invalid limit");
+				sendError(client, "461", "MODE :Not enough parameters");
 				return;
 			}
 		}
