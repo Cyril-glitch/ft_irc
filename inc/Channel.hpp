@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Channel.hpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
+/*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 17:02:59 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/12/01 16:28:05 by cycolonn         ###   ########.fr       */
+/*   Updated: 2026/12/02 11:17:16 by gbenaroc         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,7 +45,7 @@ class Channel
 		void removeOperator(int fd);
 
 
-		void removeUser(int fd);
+		/*void removeUser(int fd);*/
 
 		/*Getters*/
 		std::string getName() const;
@@ -71,8 +71,8 @@ class Channel
 		void broadcast(const std::string&message, int excludeFd = -1);
 
 		typedef typename std::map<std::string, Channel*>::iterator channel_iterator;
-        typedef std::map<int, Client *>::const_iterator client_const_iterator;
-        typedef std::map<int, Client *>::iterator client_iterator;
+		typedef std::map<int, Client *>::const_iterator client_const_iterator;
+		typedef std::map<int, Client *>::iterator client_iterator;
 
 	private:
 

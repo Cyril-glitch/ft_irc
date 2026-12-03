@@ -3,41 +3,41 @@
 /*                                                        :::      ::::::::   */
 /*   mainUtils.cpp                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
+/*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/18 20:12:02 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/11/25 17:04:05 by cycolonn         ###   ########.fr       */
+/*   Updated: 2026/12/02 11:21:26 by gbenaroc         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../inc/mainUtils.hpp"
 
-bool    checkArgs(char **av)
+bool	checkArgs(char **av)
 {
-    std::string port = av[1];
-    std::string pass = av[2];
+	std::string port = av[1];
+	std::string pass = av[2];
 
-    return ((port.find_first_not_of("0123456789") || pass.empty()));
+	return ((port.find_first_not_of("0123456789") || pass.empty()));
 }
 
-void    signalInit(struct sigaction *sa)
+void	signalInit(struct sigaction *sa)
 {
-    std::memset(sa, 0, sizeof(*sa));
-    sigemptyset(&sa->sa_mask);
-    sa->sa_flags = 0;
+	std::memset(sa, 0, sizeof(*sa));
+	sigemptyset(&sa->sa_mask);
+	sa->sa_flags = 0;
 
-    // 1. Ignorer SIGPIPE
-    sa->sa_handler = SIG_IGN;
-    sigaction(SIGPIPE, sa, NULL);
+	// 1. Ignorer SIGPIPE
+	sa->sa_handler = SIG_IGN;
+	sigaction(SIGPIPE, sa, NULL);
 
-    // 2. Attraper SIGINT et SIGQUIT
-    sa->sa_handler = signalHandler;
-    sigaction(SIGINT, sa, NULL);
-    sigaction(SIGQUIT, sa, NULL);
+	// 2. Attraper SIGINT et SIGQUIT
+	sa->sa_handler = signalHandler;
+	sigaction(SIGINT, sa, NULL);
+	sigaction(SIGQUIT, sa, NULL);
 }
 
 void signalHandler(int signum)
 {
-    if (signum == SIGINT || signum == SIGQUIT)
-        g_stop = 1;
+	if (signum == SIGINT || signum == SIGQUIT)
+		g_stop = 1;
 }
