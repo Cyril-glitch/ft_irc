@@ -1,0 +1,1947 @@
+/* ************************************************************************** */$
+/*                                                                            */$
+/*                                                        :::      ::::::::   */$
+/*   Channel.hpp                                        :+:      :+:    :+:   */$
+/*                                                    +:+ +:+         +:+     */$
+/*   By: >          +#+  +:+       +#+        */$
+/*                                                +#+#+#+#+#+   +#+           */$
+/*   Created: 2026/11/17 17:02:59 by           #+#    #+#             */$
+/*   Updated: 2026/12/03 15:43:44 by          ###   ########.fr       */$
+/*                                                                            */$
+/* ************************************************************************** */$
+$
+#ifndef CHANNEL_HPP$
+#define CHANNEL_HPP$
+$
+#include "Client.hpp"$
+#include <string>$
+#include <map>$
+$
+class Channel$
+{$
+^Ipublic:$
+$
+^I^I/*Cannonic Form*/$
+^I^IChannel();$
+^I^IChannel(const std::string &name);$
+^I^IChannel(const Channel &src);$
+^I^I~Channel();$
+$
+^I^IChannel &operator=(const Channel &rhs);$
+$
+^I^I/*Get member statut*/$
+^I^Ibool isMember(int fd) const;$
+^I^Ibool isOperator(int fd) const;$
+^I^Ibool isInvited(int fd) const;$
+$
+^I^I/*Add clients*/$
+^I^Ivoid addMember(int fd, Client *client);$
+^I^Ivoid removeMember(int fd);$
+$
+^I^Ivoid addInvited(int fd, Client *client);$
+^I^Ivoid removeInvited(int fd);$
+$
+^I^Ivoid addOperator(int fd, Client *client);$
+^I^Ivoid removeOperator(int fd);$
+$
+^I^Ivoid removeUser(int fd);$
+$
+^I^I/*Getters*/$
+^I^Istd::string getName() const;$
+^I^Istd::string getTopic() const;$
+^I^Istd::string getKey() const;$
+^I^Istd::string getModeString() const;$
+^I^Isize_t  getUserLimit() const;$
+^I^Isize_t getClientCount() const;$
+^I^Istd::string getNamesList() const;^I $
+$
+^I^Ibool isInviteOnly() const;$
+^I^Ibool isTopicRestricted() const;$
+^I^Ibool isEmpty() const;$
+$
+^I^I/*Setters*/$
+^I^Ivoid setTopic(const std::string &topic);$
+^I^Ivoid setTopicRestricted(bool state);$
+^I^Ivoid setKey(const std::string key);$
+^I^Ivoid setUserLimit(size_t limit);$
+^I^Ivoid setInviteOnly(bool state);$
+$
+^I^I/*Displays*/$
+^I^Ivoid broadcast(const std::string&message, int excludeFd = -1);$
+$
+^I^Itypedef typename std::map<std::string, Channel*>::iterator channel_iterator;$
+^I^Itypedef std::map<int, Client *>::const_iterator client_const_iterator;$
+^I^Itypedef std::map<int, Client *>::iterator client_iterator;$
+$
+^Iprivate:$
+$
+^I^I/*Channel info*/$
+^I^Istd::string _name;$
+^I^Istd::string _topic;$
+^I^Isize_t _count;$
+$
+^I^I/*Users list*/$
+^I^Istd::map<int, Client *> _members;$
+^I^Istd::map<int, Client *> _operators;$
+^I^Istd::map<int, Client *> _guests;$
+$
+^I^I/*Modes*/$
+^I^Ibool _inviteOnly;^I  // mode i$
+^I^Ibool _topicRestricted; // mode t$
+^I^Istd::string _key;^I  // mode k$
+^I^Isize_t _userLimit;^I // mode l$
+};$
+$
+#endif/* ************************************************************************** */$
+/*                                                                            */$
+/*                                                        :::      ::::::::   */$
+/*   Client.hpp                                         :+:      :+:    :+:   */$
+/*                                                    +:+ +:+         +:+     */$
+/*   By: >          +#+  +:+       +#+        */$
+/*                                                +#+#+#+#+#+   +#+           */$
+/*   Created: 2026/11/17 17:02:59 by           #+#    #+#             */$
+/*   Updated: 2026/12/03 18:13:16 by          ###   ########.fr       */$
+/*                                                                            */$
+/* ************************************************************************** */$
+$
+#ifndef CLIENT_HPP$
+#define CLIENT_HPP$
+$
+#include <string>$
+$
+class Client$
+{$
+^Ipublic:$
+$
+^I^IClient();$
+^I^IClient(int fd, const std::string &ip);$
+^I^IClient(const Client &src);$
+^I^I~Client();$
+$
+^I^IClient& operator=(const Client &rhs);$
+$
+^I^Iint get_fd() const;$
+^I^Istd::string get_ip() const;$
+$
+^I^Istd::string get_nickname() const;$
+^I^Istd::string get_username() const;$
+^I^Istd::string get_password() const;$
+$
+^I^Ivoid set_nickname(const std::string &nickname);$
+^I^Ivoid set_username(const std::string &username);$
+^I^Ivoid set_realname(const std::string &realname);$
+^I^Ivoid set_password(const std::string &password);$
+$
+^I^Ibool isRegistered() const;$
+^I^Ivoid setPassValid(bool valid);$
+^I^I$
+^I^I/*Tampon d'entree*/$
+^I^Ivoid buf_append(const std::string &data);$
+^I^Ibool buf_complete(void) const;$
+^I^Istd::string getNextCommand();$
+$
+^I^I/*Tampon de sortie*/$
+^I^Ivoid addToReceptionBuffer(const std::string &msg);$
+^I^Istd::string &getReceivedFromServer();$
+^I^Ivoid clearSentBytes(size_t n);$
+$
+^Iprivate:$
+$
+^I^Iint _fd;$
+^I^Istd::string _ip;$
+$
+^I^Istd::string _nickname;$
+^I^Istd::string _username;$
+^I^Istd::string _realname;$
+^I^Istd::string _password;$
+^I^Ibool _hasPass;$
+^I^Ibool _hasNick;$
+^I^Ibool _hasUser;$
+^I^I$
+^I^Istd::string _sendToServer;$
+^I^Istd::string _receivedFromServer;$
+};$
+$
+#endif/* ************************************************************************** */$
+/*                                                                            */$
+/*                                                        :::      ::::::::   */$
+/*   CommandHandler.hpp                                 :+:      :+:    :+:   */$
+/*                                                    +:+ +:+         +:+     */$
+/*   By: >          +#+  +:+       +#+        */$
+/*                                                +#+#+#+#+#+   +#+           */$
+/*   Created: 2026/11/17 17:02:59 by           #+#    #+#             */$
+/*   Updated: 2026/12/01 16:40:23 by          ###   ########.fr       */$
+/*                                                                            */$
+/* ************************************************************************** */$
+$
+#ifndef COMMAND_HPP$
+#define COMMAND_HPP$
+$
+#include "Client.hpp"$
+#include <map>$
+$
+class Server;$
+$
+struct t_msg$
+^I^I{$
+^I^I^Istd::string prefix;$
+^I^I^Istd::string command;$
+^I^I^Istd::string params;$
+^I^I};$
+$
+$
+class CommandHandler$
+{$
+^Ipublic:$
+$
+^I^ICommandHandler();$
+^I^ICommandHandler(const CommandHandler &src);$
+^I^I~CommandHandler();$
+$
+^I^ICommandHandler& operator=(const CommandHandler&rhs);$
+$
+^I^Ivoid execute(Server& Server, Client &client, const std::string &input);$
+^I^I$
+^I^Itypedef void (CommandHandler::*CommandFunc)(Server& server, Client& client, const t_msg& msg);$
+^I^I$
+^Iprivate:$
+$
+^I^It_msg _msg;$
+^I^Istd::map<std::string, CommandFunc> _cmds;$
+$
+^I^It_msg parse(const std::string &input);$
+^I^I$
+^I^Ivoid handlePass(Server& server, Client& client, const t_msg &msg);$
+^I^Ivoid handleNick(Server& server, Client& client, const t_msg &msg);$
+^I^Ivoid handleUser(Server& server, Client& client, const t_msg &msg);$
+^I^Ivoid handleJoin(Server& server, Client& client, const t_msg &msg);$
+^I^Ivoid handlePart(Server& server, Client& client, const t_msg &msg);$
+^I^Ivoid handlePrivmsg(Server& server, Client& client, const t_msg &msg);$
+^I^Ivoid handleKick(Server& server, Client& client, const t_msg &msg);$
+^I^Ivoid handleInvite(Server& server, Client& client, const t_msg &msg);$
+^I^Ivoid handleTopic(Server& server, Client& client, const t_msg &msg);$
+^I^Ivoid handleMode(Server& server, Client& client, const t_msg &msg);$
+^I^Ivoid handleQuit(Server& server, Client& client, const t_msg &msg);$
+^I^Ivoid handlePing(Server& server, Client& client, const t_msg &msg);$
+};$
+$
+#endif/* ************************************************************************** */$
+/*                                                                            */$
+/*                                                        :::      ::::::::   */$
+/*   mainUtils.hpp                                      :+:      :+:    :+:   */$
+/*                                                    +:+ +:+         +:+     */$
+/*   By: >          +#+  +:+       +#+        */$
+/*                                                +#+#+#+#+#+   +#+           */$
+/*   Created: 2026/11/18 20:15:13 by           #+#    #+#             */$
+/*   Updated: 2026/11/25 17:01:28 by          ###   ########.fr       */$
+/*                                                                            */$
+/* ************************************************************************** */$
+$
+$
+#ifndef MAIN_UTILS_H$
+#define MAIN_UTILS_H$
+$
+#include "../inc/Server.hpp"$
+#include <string>$
+#include <csignal>$
+#include <cstring>$
+$
+extern volatile sig_atomic_t g_stop;$
+$
+bool    checkArgs(char **av);$
+void    signalInit(struct sigaction *sa);$
+void signalHandler(int signum);$
+$
+#endif/* ************************************************************************** */$
+/*                                                                            */$
+/*                                                        :::      ::::::::   */$
+/*   Server.hpp                                         :+:      :+:    :+:   */$
+/*                                                    +:+ +:+         +:+     */$
+/*   By:  <@student.42.fr>          +#+  +:+       +#+        */$
+/*                                                +#+#+#+#+#+   +#+           */$
+/*   Created: 2026/11/17 17:02:59 by           #+#    #+#             */$
+/*   Updated: 2026/12/02 11:20:33 by          ###   ########.fr       */$
+/*                                                                            */$
+/* ************************************************************************** */$
+$
+#ifndef SERVER_HPP$
+#define SERVER_HPP$
+$
+#include "Client.hpp"$
+#include "Channel.hpp"$
+#include "CommandHandler.hpp"$
+#include "colors.hpp"$
+$
+#include <poll.h>$
+#include <sys/socket.h>$
+#include <netinet/in.h>$
+#include <arpa/inet.h>$
+#include <fcntl.h>$
+#include <stdexcept>$
+#include <cstring>$
+#include <cstdlib>$
+$
+#include <vector>$
+#include <map>$
+#include <unistd.h>$
+#include <iostream>$
+$
+$
+#include <errno.h>$
+$
+class Server$
+{$
+^Ipublic:$
+$
+^I^IServer();$
+^I^IServer(int port, const std::string& password);$
+^I^IServer(const Server &src);$
+^I^I~Server();$
+$
+^I^IServer& operator=(const Server &rhs);$
+$
+^I^Ivoid init();$
+^I^Ivoid run();$
+$
+^I^Itypedef typename std::map<int, Client*>::iterator client_iterator;$
+^I^Itypedef typename std::vector<struct pollfd>::iterator pollfd_iterator;$
+^I^Itypedef typename std::map<std::string, Channel*>::iterator channel_iterator;$
+ $
+^I^Istd::string getPassword() const;$
+^I^IClient* getClientByFd(int fd);$
+^I^IClient* getClientByNickName(const std::string &nickname);$
+^I^IChannel* getChannel(const std::string& name);$
+$
+^I^Ibool isValideNickname(std::string nickname);$
+^I^Ibool isNickInUse(std::string nickname);$
+$
+^I^Ivoid^I createChannel(const std::string& name, Client* creator);$
+^I^Ivoid^I removeEmptyChan(const std::string& name);$
+$
+^I^Ivoid disconnectClient(int fd, std::string reason);$
+$
+^I^Iprivate:$
+$
+^I^Iint _port;$
+^I^Iint _serverFd;$
+^I^Istd::string _password;$
+$
+^I^Istd::vector<struct pollfd> _pollFds;$
+^I^Istd::map<int, Client*> _clients;$
+^I^Istd::map<std::string, Channel*> _channels;$
+^I^ICommandHandler _cmdHandler;$
+^I^I$
+^I^Ivoid createSocket();$
+^I^Ivoid setSocket();$
+^I^Ivoid bindSocket();$
+^I^Ivoid addPollFds(int fd);$
+^I^Ivoid setPollEvents();$
+$
+^I^Ivoid acceptNewClient();$
+^I^Iint receiveFromClient(int fd, Client *client);$
+^I^Iint sendToClient(int fd, Client *client);^I$
+^I^Ibool isConnectedClient(int fd);$
+$
+^I^Ivoid closeClientsMap();$
+^I^Ivoid closeChannelsMap();$
+^I^Ivoid closeFds(); $
+};$
+$
+#endif/* ************************************************************************** */$
+/*                                                                            */$
+/*                                                        :::      ::::::::   */$
+/*   Channel.cpp                                        :+:      :+:    :+:   */$
+/*                                                    +:+ +:+         +:+     */$
+/*   By: >          +#+  +:+       +#+        */$
+/*                                                +#+#+#+#+#+   +#+           */$
+/*   Created: 2026/12/01 12:22:14 by           #+#    #+#             */$
+/*   Updated: 2026/12/03 18:11:06 by          ###   ########.fr       */$
+/*                                                                            */$
+/* ************************************************************************** */$
+$
+#include "../inc/Channel.hpp"$
+$
+//Cannonic Form$
+Channel::Channel() : _name("") , _topic(""), _count(0), _inviteOnly(false) , _topicRestricted(false), _key(""), _userLimit(0) $
+{$
+}$
+$
+Channel::Channel(const std::string &name) : _name(name) , _topic(""), _count(0), _inviteOnly(false) , _topicRestricted(false), _key(""), _userLimit(0)$
+{$
+}$
+$
+Channel::Channel(const Channel &src)$
+{$
+^I*this = src;$
+}$
+$
+Channel::~Channel()$
+{$
+}$
+$
+Channel& Channel::operator=(const Channel &rhs)$
+{$
+^Iif (this != &rhs)$
+^I{$
+^I^I_name = rhs._name;$
+^I^I_topic = rhs._topic;$
+^I^I_members = rhs._members;$
+^I^I_operators = rhs._operators;$
+^I^I_guests = rhs._guests;$
+^I^I_inviteOnly = rhs._inviteOnly;$
+^I^I_key = rhs._key;$
+^I^I_userLimit = rhs._userLimit;$
+^I}$
+^Ireturn *this;$
+}$
+$
+//Get member statut$
+bool Channel::isMember(int fd) const$
+{^I$
+^Ireturn _members.find(fd) != _members.end();$
+}$
+$
+bool Channel::isOperator(int fd) const$
+{$
+^Ireturn _operators.find(fd) != _operators.end();$
+}$
+$
+bool Channel::isInvited(int fd) const$
+{$
+^Ireturn _guests.find(fd) != _guests.end();$
+}$
+$
+//Add clients$
+void Channel::addMember(int fd, Client *client)$
+{$
+^I_members[fd] = client;$
+^I_count ++;$
+}$
+$
+void Channel::removeMember(int fd)$
+{$
+^I_members.erase(fd);  $
+}$
+$
+void Channel::addInvited(int fd, Client *client)$
+{$
+   _guests[fd] = client;$
+}$
+$
+void Channel::removeInvited(int fd)$
+{$
+^I_guests.erase(fd);$
+}$
+$
+void Channel::addOperator(int fd, Client *client)$
+{$
+^I_operators[fd] = client;$
+}$
+$
+void Channel::removeOperator(int fd)$
+{$
+^I_operators.erase(fd);$
+}$
+$
+void Channel::removeUser(int fd)$
+{$
+^Iif (isMember(fd)) removeMember(fd);$
+^Iif (isInvited(fd)) removeInvited(fd);$
+^Iif (isOperator(fd)) removeOperator(fd);$
+}$
+$
+//Getters$
+std::string Channel::getName() const$
+{$
+^Ireturn _name;$
+}$
+$
+std::string Channel::getTopic() const$
+{$
+^Ireturn _topic;$
+}$
+$
+std::string Channel::getKey() const$
+{$
+^Ireturn _key;$
+}$
+$
+std::string Channel::getModeString() const$
+{$
+^Istd::string mode = "+"; $
+$
+^Iif (_inviteOnly) mode += "i";$
+^Iif (_topicRestricted) mode += "t";$
+^Iif (!_key.empty()) mode += "k";$
+^Iif (_userLimit) mode += "l"; $
+^Iif (mode == "+") return "";$
+^Ireturn mode;$
+}$
+$
+size_t Channel::getUserLimit() const$
+{$
+^Ireturn _userLimit;$
+}$
+size_t Channel::getClientCount() const$
+{$
+^Ireturn  _members.size();$
+}$
+$
+std::string Channel::getNamesList() const$
+{$
+^Istd::string list;$
+^Iclient_const_iterator it = _members.begin();$
+^Iwhile (it != _members.end())$
+^I{$
+^I^Iif (it != _members.begin())$
+^I^I^Ilist += " ";$
+^I^Iif (isOperator(it->first))$
+^I^I^Ilist += "@";$
+^I^Ilist += it->second->get_nickname();$
+^I^Iit++;$
+^I}$
+^Ireturn list;$
+}$
+$
+bool Channel::isInviteOnly() const$
+{$
+^Ireturn (_inviteOnly);$
+}$
+$
+bool Channel::isTopicRestricted() const$
+{$
+^Ireturn _topicRestricted;$
+}$
+$
+bool Channel::isEmpty() const$
+{$
+^Ireturn (_members.size() == 0);$
+}$
+$
+//Setters$
+void Channel::setTopic(const std::string &topic)$
+{$
+^I_topic = topic; $
+}$
+$
+void Channel::setTopicRestricted(bool state)$
+{$
+^I_topicRestricted = state;$
+}$
+$
+void Channel::setKey(const std::string key)$
+{$
+^I_key = key;$
+}$
+$
+void Channel::setUserLimit(size_t limit)$
+{$
+^I_userLimit = limit;$
+}$
+$
+void Channel::setInviteOnly(bool state)$
+{$
+^I_inviteOnly = state;$
+}$
+$
+//Displays$
+void Channel::broadcast(const std::string &message, int excludeFd)$
+{$
+^Iclient_iterator it = _members.begin();$
+$
+^Iwhile (it != _members.end())$
+^I{$
+^I^Iif (it->first != excludeFd)$
+^I^I^Iit->second->addToReceptionBuffer(message);$
+^I^Iit++;$
+^I}$
+}/* ************************************************************************** */$
+/*                                                                            */$
+/*                                                        :::      ::::::::   */$
+/*   Client.cpp                                         :+:      :+:    :+:   */$
+/*                                                    +:+ +:+         +:+     */$
+/*   By: >          +#+  +:+       +#+        */$
+/*                                                +#+#+#+#+#+   +#+           */$
+/*   Created: 2026/11/24 19:31:15 by           #+#    #+#             */$
+/*   Updated: 2026/12/03 18:13:16 by          ###   ########.fr       */$
+/*                                                                            */$
+/* ************************************************************************** */$
+$
+#include "../inc/Client.hpp"$
+$
+Client::Client(int fd, const std::string &ip) : _fd(fd), _ip(ip), _hasPass(false), _hasNick(false), _hasUser(false)$
+{$
+}$
+$
+Client::Client() : _fd(-1), _hasPass(false), _hasNick(false), _hasUser(false)$
+{$
+}$
+$
+Client &Client::operator=(const Client &rhs)$
+{$
+^Iif (this != &rhs)$
+^I{$
+^I^I_fd = rhs._fd;$
+^I^I_ip = rhs._ip;$
+^I^I_nickname = rhs._nickname;$
+^I^I_username = rhs._username;$
+^I^I_realname = rhs._realname;$
+^I^I_password = rhs._password;$
+^I^I_hasPass = rhs._hasPass;$
+^I^I_hasNick = rhs._hasNick;$
+^I^I_hasUser = rhs._hasUser;$
+^I^I_sendToServer = rhs._sendToServer;$
+^I^I_receivedFromServer = rhs._receivedFromServer;$
+^I}$
+^Ireturn *this;$
+}$
+$
+Client::~Client()$
+{$
+}$
+$
+Client::Client(const Client &src) : _fd(src._fd), _ip(src._ip), _nickname(src._nickname),$
+^I_username(src._username), _realname(src._realname), _password(src._password),$
+^I_hasPass(src._hasPass), _hasNick(src._hasNick), _hasUser(src._hasUser),$
+^I_sendToServer(src._sendToServer), _receivedFromServer(src._receivedFromServer)$
+{$
+}$
+$
+int Client::get_fd() const$
+{$
+^Ireturn _fd;$
+}$
+$
+std::string Client::get_nickname() const$
+{$
+^Ireturn _nickname;$
+}$
+$
+std::string Client::get_ip() const$
+{$
+^Ireturn _ip;$
+}$
+$
+std::string Client::get_username() const$
+{$
+^Ireturn _username;$
+}$
+$
+std::string Client::get_password() const$
+{$
+^Ireturn _password;$
+}$
+$
+$
+void Client::set_nickname(const std::string &nickname) $
+{$
+^I_nickname = nickname;$
+^I_hasNick = true;$
+}$
+$
+void Client::set_password(const std::string &password) $
+{$
+^I_password = password;$
+}$
+$
+void Client::set_username(const std::string &username) $
+{$
+^I_username = username;$
+^I_hasUser = true;$
+}$
+$
+void Client::set_realname(const std::string &realname) $
+{$
+^I_realname = realname;$
+}$
+$
+void Client::setPassValid(bool valid)$
+{$
+    _hasPass = valid;$
+}$
+$
+bool Client::isRegistered() const$
+{$
+^Ireturn _hasPass && _hasNick && _hasUser;$
+}$
+$
+void Client::buf_append(const std::string &data)$
+{$
+^I_sendToServer += data;$
+}$
+$
+bool Client::buf_complete(void) const$
+{$
+^I//return _input_buf.find("\r\n") != std::string::npos;$
+^Ireturn _sendToServer.find('\n') != std::string::npos;$
+}$
+$
+std::string Client::getNextCommand()$
+{$
+^I//size_t pos = _input_buf.find("\r\n");$
+^Isize_t pos = _sendToServer.find_first_of('\n');$
+^Istd::string cmd = _sendToServer.substr(0, pos);$
+^I//_input_buf.erase(0, pos + 2);$
+^I_sendToServer.erase(0, pos + 1);$
+^Iif (!cmd.empty() && cmd[cmd.size() - 1] == '\r')$
+        cmd.erase(cmd.size() - 1);$
+^Ireturn cmd;^I$
+}$
+$
+void  Client::addToReceptionBuffer(const std::string &msg)$
+{$
+^I_receivedFromServer += msg;$
+}$
+$
+std::string &Client::getReceivedFromServer()$
+{$
+^Ireturn _receivedFromServer;$
+}$
+$
+void Client::clearSentBytes(size_t n)$
+{$
+^I_receivedFromServer.erase(0, n);$
+}/* ************************************************************************** */$
+/*                                                                            */$
+/*                                                        :::      ::::::::   */$
+/*   Commandhandler.cpp                                 :+:      :+:    :+:   */$
+/*                                                    +:+ +:+         +:+     */$
+/*   By: >          +#+  +:+       +#+        */$
+/*                                                +#+#+#+#+#+   +#+           */$
+/*   Created: 2026/11/26 13:18:25 by           #+#    #+#             */$
+/*   Updated: 2026/12/03 18:12:33 by          ###   ########.fr       */$
+/*                                                                            */$
+/* ************************************************************************** */$
+$
+#include "../inc/CommandHandler.hpp"$
+#include "../inc/Server.hpp"$
+#include <cstdlib>$
+$
+CommandHandler::CommandHandler()$
+{$
+}$
+$
+CommandHandler::CommandHandler(const CommandHandler &src) : _msg(src._msg), _cmds(src._cmds)$
+{$
+}$
+$
+CommandHandler::~CommandHandler()$
+{$
+}$
+$
+CommandHandler &CommandHandler::operator=(const CommandHandler &rhs)$
+{$
+^Iif (this != &rhs)$
+^I{$
+^I^I_msg = rhs._msg;$
+^I^I_cmds = rhs._cmds;$
+^I}$
+^Ireturn *this;$
+}$
+$
+static void sendError(Client &client, const std::string &code, const std::string &msg)$
+{$
+^Istd::string nick = client.get_nickname();$
+^Iif (nick.empty())$
+^I^Inick = "*";$
+^Iclient.addToReceptionBuffer(":ircserv " + code + " " + nick + " " + msg + "\r\n");$
+}$
+$
+t_msg CommandHandler::parse(const std::string &input)$
+{$
+^It_msg msg;$
+^Isize_t space = input.find(' ');$
+^I$
+^Iif (space == std::string::npos)$
+^I{$
+^I^Imsg.command = input;$
+^I^Imsg.params = "";$
+^I}$
+^Ielse$
+^I{$
+^I^Imsg.command = input.substr(0, space);$
+^I^Imsg.params = input.substr(space + 1);$
+^I}$
+^Ireturn msg;$
+}$
+^I$
+void CommandHandler::execute(Server& server, Client& client, const std::string &input)$
+{$
+^Iif (input.empty())$
+^I^Ireturn;$
+^It_msg msg = parse(input);$
+^Iif (!client.isRegistered() && msg.command != "PASS" && msg.command != "NICK" && msg.command != "USER")$
+^I{$
+^I^IsendError(client, "451", ":You have not registered");$
+^I^Ireturn;$
+^I}$
+^Ibool wasRegistered = client.isRegistered();$
+^Iif (msg.command == "PASS")$
+^I^IhandlePass(server, client, msg);$
+^Ielse if (msg.command == "NICK")$
+^I^IhandleNick(server, client, msg);$
+^Ielse if (msg.command == "USER")$
+^I^IhandleUser(server, client, msg);$
+^Ielse if (msg.command == "JOIN")$
+^I^IhandleJoin(server, client, msg);$
+^Ielse if (msg.command == "PART")$
+^I^IhandlePart(server, client, msg);$
+^Ielse if (msg.command == "PRIVMSG")$
+^I^IhandlePrivmsg(server, client, msg);$
+^Ielse if (msg.command == "KICK")$
+^I^IhandleKick(server, client, msg);$
+^Ielse if (msg.command == "INVITE")$
+^I^IhandleInvite(server, client, msg);$
+^Ielse if (msg.command == "TOPIC")$
+^I^IhandleTopic(server, client, msg);$
+^Ielse if (msg.command == "MODE")$
+^I^IhandleMode(server, client, msg);$
+^Ielse if (msg.command == "PING")$
+^I^IhandlePing(server, client, msg);$
+^Ielse if (msg.command == "QUIT")$
+^I{$
+^I^IhandleQuit(server, client, msg);$
+^I^Ireturn;^I$
+^I}$
+^Ielse$
+^I^IsendError(client, "421", msg.command + " :Unknown command");$
+^Iif (!wasRegistered && client.isRegistered())$
+^I^Iclient.addToReceptionBuffer(":ircserv 001 " + client.get_nickname() + " :Welcome to the IRC Network\r\n");$
+}$
+$
+void CommandHandler::handlePass(Server& server, Client& client, const t_msg &msg)$
+{$
+^Iif (client.isRegistered())$
+^I{$
+^I^IsendError(client, "462", ":You may not reregister");$
+^I^Ireturn;$
+^I}$
+^Iif (msg.params == "")$
+^I{$
+^I^IsendError(client, "461", "PASS :Not enough parameters");$
+^I^Ireturn;$
+^I}$
+^Iif (server.getPassword() != msg.params)$
+^I{$
+^I^IsendError(client, "464", ":Password incorrect");$
+^I^Ireturn;$
+^I}^I^I$
+^Iclient.set_password(msg.params);$
+^Iclient.setPassValid(true);$
+}$
+$
+void CommandHandler::handleNick(Server& server, Client& client, const t_msg &msg)$
+{^I$
+^Iif (msg.params == "")$
+^I{$
+^I^IsendError(client, "431", ":No nickname given");$
+^I^Ireturn;$
+^I}$
+^Iif(!server.isValideNickname(msg.params))$
+^I{$
+^I^IsendError(client, "432", msg.params + " :Erroneous nickname");$
+^I^Ireturn;$
+^I}^I$
+^Iif (server.isNickInUse(msg.params))$
+^I{$
+^I^IsendError(client, "433", msg.params + " :Nickname is already in use");$
+^I^Ireturn;$
+^I}$
+^I//informe les autres users d'un changement de nickname$
+^Iif (client.isRegistered())$
+^I{$
+^I^Istd::string oldNick = client.get_nickname();$
+^I^Iclient.set_nickname(msg.params);$
+^I^Iclient.addToReceptionBuffer(":" + oldNick + " NICK " + msg.params + "\r\n");$
+^I}$
+^Ielse$
+^I^Iclient.set_nickname(msg.params);$
+}$
+$
+void CommandHandler::handleUser(Server& server, Client& client, const t_msg &msg)$
+{^I$
+^I(void)server;$
+^Iif (msg.params == "")$
+^I{$
+^I^IsendError(client, "461", "USER :Not enough parameters");$
+^I^Ireturn;$
+^I}$
+^Iif (client.isRegistered())$
+^I{$
+^I^IsendError(client, "462", ":You may not reregister");$
+^I^Ireturn;$
+^I}$
+$
+^Isize_t space = msg.params.find(" ");$
+^Isize_t colon = msg.params.find(":");$
+^Istd::string username = msg.params.substr(0, space);$
+^Iclient.set_username(username);$
+^Iif (colon != std::string::npos)$
+^I{$
+^I^Istd::string realname = msg.params.substr(colon + 1);$
+^I^Iclient.set_realname(realname);$
+^I}$
+}$
+$
+void CommandHandler::handleJoin(Server& server, Client& client, const t_msg &msg)$
+{$
+^Iif (msg.params == "")$
+^I{$
+^I^IsendError(client, "461", "JOIN :Not enough parameters");$
+^I^Ireturn;$
+^I}$
+^Iif (msg.params[0] != '#')$
+^I{$
+^I^IsendError(client, "403", msg.params + " :No such channel");$
+^I^Ireturn;$
+^I}$
+^I$
+^I//Extrait le nom du channel et le mdp le cas echeant$
+^Istd::string channelName;$
+^Istd::string key;$
+^Isize_t space = msg.params.find(" ");$
+^Iif (space != std::string::npos)$
+^I{$
+^I^IchannelName = msg.params.substr(0, space);$
+^I^Ikey = msg.params.substr(space + 1);$
+^I}$
+^Ielse$
+^I^IchannelName = msg.params;$
+^I$
+^I//Existance channel?$
+^IChannel* channel = server.getChannel(channelName);$
+^I^I/*Si n'existe pas on le cree*/$
+^Iif (!channel)$
+^I{$
+^I^Iserver.createChannel(channelName, &client);$
+^I^Ichannel = server.getChannel(channelName);$
+^I}$
+^I^I/*Si existe on verfie les restrictions*/$
+^Ielse$
+^I{$
+^I^I/*vM-CM-)rifier si le mode i(nvite) est actif*/$
+^I^Iif(channel->isInviteOnly() && !channel->isInvited(client.get_fd()))$
+^I^I{$
+^I^I^IsendError(client, "473", channelName + " :Cannot join channel (+i)");$
+^I^I^Ireturn;$
+^I^I}$
+^I^I/*vM-CM-)rifier la key*/$
+^I^Iif(!channel->getKey().empty() && channel->getKey() != key)$
+^I^I{$
+        sendError(client, "475", channelName + " :Cannot join channel (+k)"); $
+^I^I^Ireturn;$
+^I^I}$
+^I^I/*vM-CM-)rifier la limite users*/$
+^I^Iif(channel->getUserLimit() > 0 && channel->getClientCount() >= channel->getUserLimit())$
+^I^I{$
+^I^I^IsendError(client, "471", channelName + " :Cannot join channel (+l)");$
+^I^I^Ireturn;$
+^I^I}$
+^I^Ichannel->addMember(client.get_fd(),&client);$
+^I}$
+^I/*rM-CM-)cupM-CM-)rer le topic*/$
+^Ichannel->broadcast(":" + client.get_nickname() + " JOIN " + channelName + "\r\n");$
+^Iif (channel->getTopic().empty())$
+^I^Iclient.addToReceptionBuffer(":ircserv 331 " + client.get_nickname() + " " + channelName + " :No topic is set\r\n");$
+^Ielse$
+^I^Iclient.addToReceptionBuffer(":ircserv 332 " + client.get_nickname() + " " + channelName + " :" + channel->getTopic() + "\r\n");$
+$
+^I/*rM-CM-)cupM-CM-)rer la liste des membres (pour envoyer NAMES)*/$
+^Iclient.addToReceptionBuffer(":ircserv 353 " + client.get_nickname() + " = " + channelName + " :" + channel->getNamesList() + "\r\n");$
+^Iclient.addToReceptionBuffer(":ircserv 366 " + client.get_nickname() + " " + channelName + " :End of /NAMES list\r\n");$
+}$
+$
+void CommandHandler::handlePart(Server& server, Client& client, const t_msg &msg)$
+{$
+^Iif (msg.params == "")$
+^I{$
+^I^IsendError(client, "461", "PART :Not enough parameters");$
+^I^Ireturn;$
+^I}$
+^Iif (msg.params[0] != '#')$
+^I{$
+^I^IsendError(client, "403", msg.params + " :No such channel");$
+^I^Ireturn;$
+^I}$
+^I$
+^I//Extrait le nom du channel$
+^Istd::string channelName;$
+^Istd::string message;$
+^Isize_t space = msg.params.find(" ");$
+^Iif (space != std::string::npos)$
+^I{$
+^I^IchannelName = msg.params.substr(0, space);$
+^I^Imessage = msg.params.substr(space + 1);$
+^I}$
+^Ielse$
+^I^IchannelName = msg.params;$
+^I$
+^IChannel* channel = server.getChannel(channelName);$
+^I$
+^I/*Si channel n'existe pas, message d'erreur*/$
+^Iif (!channel)$
+^I{$
+^I^IsendError(client, "403", channelName + " :No such channel");$
+^I^Ireturn;$
+^I}$
+^I/*Si client pas membre , message d'erreur*/$
+^Iif (!channel->isMember(client.get_fd()))$
+^I{$
+^I^IsendError(client, "442", channelName + " :You're not on that channel");$
+^I^Ireturn;$
+^I}$
+^I/*Presence d un message dans la commande PART?*/$
+^Iif (!message.empty())$
+^I^Ichannel->broadcast(":" + client.get_nickname() + " PART " + channelName + " " + message + "\r\n");$
+^Ielse$
+^I^Ichannel->broadcast(":" + client.get_nickname() + " PART " + channelName + "\r\n");$
+^I$
+^I/*Retrait membre et, le cas echeant le channel*/$
+^Ichannel->removeUser(client.get_fd());$
+^Iserver.removeEmptyChan(channelName);$
+}$
+$
+void CommandHandler::handlePrivmsg(Server& server, Client& client, const t_msg &msg)$
+{$
+^Iif (msg.params == "")$
+^I{$
+^I^IsendError(client, "411", "PRIVMSG :No recipient given (PRIVMSG)");$
+^I^Ireturn;$
+^I}$
+^I$
+^I//Extrait le destinataire$
+^Istd::string targetName;$
+^Istd::string message;$
+^Isize_t space = msg.params.find(" ");$
+^Iif (space != std::string::npos)$
+^I{$
+^I^ItargetName = msg.params.substr(0, space);$
+^I^Imessage = msg.params.substr(space + 1);$
+^I}$
+^Ielse$
+^I^ItargetName = msg.params;$
+^I//Message vide$
+^Iif (message.empty())$
+^I{$
+^I^IsendError(client, "412", ":No text to send");$
+^I^Ireturn;$
+^I}$
+^I/*destinataire channel*/$
+^Iif (targetName[0] == '#')$
+^I{^I$
+^I^IChannel* channel = server.getChannel(targetName);$
+^I^I$
+^I^I/*Si channel n'existe pas, message d'erreur*/$
+^I^Iif (!channel)$
+^I^I{$
+^I^I^IsendError(client, "403", targetName + " :No such channel");$
+^I^I^Ireturn;$
+^I^I}$
+$
+^I^I/*Si client pas membre, message d'erreur*/$
+^I^Iif (!channel->isMember(client.get_fd()))$
+^I^I{$
+^I^I^IsendError(client, "442", targetName + " :You're not on that channel");$
+^I^I^Ireturn;$
+^I^I}$
+^I^I//Envoi du message au channel hors emetreur$
+^I^Ichannel->broadcast(":" + client.get_nickname() + " PRIVMSG " + targetName + " " + message + "\r\n", client.get_fd());$
+^I}$
+^I/*MP*/$
+^Ielse$
+^I{$
+^I^IClient* target = server.getClientByNickName(targetName);$
+^I^Iif(!target)$
+^I^I{$
+^I^I^IsendError(client, "401", targetName + " :No such nick");$
+^I^I^Ireturn;$
+^I^I}$
+^I^Itarget->addToReceptionBuffer(":" + client.get_nickname() + " PRIVMSG " + targetName + " " + message + "\r\n");$
+^I}$
+}$
+$
+void CommandHandler::handleKick(Server& server, Client& client, const t_msg &msg)$
+{$
+^Iif (msg.params == "")$
+^I{$
+^I^IsendError(client, "461", "KICK :Not enough parameters");$
+^I^Ireturn;$
+^I}$
+^Iif (msg.params[0] != '#')$
+^I{$
+^I^IsendError(client, "403", msg.params + " :No such channel");$
+^I^Ireturn;$
+^I}$
+^I$
+^I//Extrait le nom du channel$
+^Istd::string channelName;$
+^Istd::string targetName;$
+^Istd::string reason;$
+^I$
+^Isize_t spaceOne = msg.params.find(" ");$
+^Iif (spaceOne == std::string::npos)$
+^I{$
+^I^IsendError(client, "461", "KICK :Not enough parameters");$
+^I^Ireturn;$
+^I}$
+^I$
+^IchannelName = msg.params.substr(0, spaceOne);$
+^Istd::string restOne = msg.params.substr(spaceOne + 1);$
+^I$
+^Isize_t spaceTwo = restOne.find(" ");$
+^Iif (spaceTwo != std::string::npos)$
+^I{$
+^I^ItargetName = restOne.substr(0, spaceTwo);$
+^I^Istd::string restTwo = restOne.substr(spaceTwo + 1);$
+^I^Iif (!restTwo.empty() && restTwo[0] == ':')$
+^I^I^Ireason = restTwo.substr(1);$
+^I}$
+^Ielse$
+^I^ItargetName = restOne;$
+$
+^IChannel* channel = server.getChannel(channelName);$
+^I$
+^I/*Si channel n'existe pas, message d'erreur*/$
+^Iif (!channel)$
+^I{$
+^I^IsendError(client, "403", channelName + " :No such channel");$
+^I^Ireturn;$
+^I}$
+^I/*Si client pas membre, message d'erreur*/$
+^Iif (!channel->isMember(client.get_fd()))$
+^I{$
+^I^IsendError(client, "442", channelName + " :You're not on that channel");$
+^I^Ireturn;$
+^I}$
+^I/*Si client membre mais pas operateur, message d'erreur*/$
+^Iif (!channel->isOperator(client.get_fd()))$
+^I{$
+^I^IsendError(client, "482", channelName + " :You're not channel operator");$
+^I^Ireturn;$
+^I}$
+^I/*Si cible n est pas membre, message d'erreur*/$
+^IClient* target = server.getClientByNickName(targetName);$
+^Iif(!target)$
+^I{$
+^I^IsendError(client, "401", targetName + " :No such nick");$
+^I^Ireturn;$
+^I}$
+^Iif (!channel->isMember(target->get_fd()))$
+^I{$
+^I^IsendError(client, "441", targetName + " " + channelName + " :They aren't on that channel");$
+^I^Ireturn;$
+^I}$
+^I$
+^I/*Message de Kick*/$
+^Iif(reason != "")$
+^I^Ichannel->broadcast(":" + client.get_nickname() + " KICK " + channelName + " " + targetName + " :" + reason + "\r\n");$
+^Ielse$
+^I^Ichannel->broadcast(":" + client.get_nickname() + " KICK " + channelName + " " + targetName + "\r\n");$
+^I$
+^I/*Retrait membre et, le cas echeant le channel*/$
+^Ichannel->removeUser(target->get_fd());$
+^Iserver.removeEmptyChan(channelName);$
+}$
+$
+void CommandHandler::handleInvite(Server& server, Client& client, const t_msg &msg)$
+{$
+^Iif (msg.params == "")$
+^I{$
+^I^IsendError(client, "461", "INVITE :Not enough parameters");$
+^I^Ireturn;$
+^I}$
+$
+^I/*Extrait le Nickname*/$
+^Istd::string targetName;$
+^Istd::string channelName;$
+^Isize_t space = msg.params.find(" ");$
+$
+^Iif (space == std::string::npos)$
+^I{$
+^I^IsendError(client, "461", "INVITE :Not enough parameters");$
+^I^Ireturn;$
+^I}$
+^ItargetName = msg.params.substr(0, space);$
+^IchannelName = msg.params.substr(space + 1);$
+^I$
+^IChannel* channel = server.getChannel(channelName);$
+^I$
+^I/*Si channel n'existe pas, message d'erreur*/$
+^Iif (!channel)$
+^I{$
+^I^IsendError(client, "403", channelName + " :No such channel");$
+^I^Ireturn;$
+^I}$
+^I/*Si client pas membre, message d'erreur*/$
+^Iif (!channel->isMember(client.get_fd()))$
+^I{$
+^I^IsendError(client, "442", channelName + " :You're not on that channel");$
+^I^Ireturn;$
+^I}$
+^I/*Si client membre mais pas operateur, message d'erreur*/$
+^Iif (channel->isInviteOnly() && !channel->isOperator(client.get_fd()))$
+^I{$
+^I^IsendError(client, "482", channelName + " :You're not channel operator");$
+^I^Ireturn;$
+^I}$
+^IClient* target = server.getClientByNickName(targetName);$
+^Iif(!target)$
+^I{$
+^I^IsendError(client, "401", targetName + " :No such nick");$
+^I^Ireturn;$
+^I}$
+^Iif (channel->isMember(target->get_fd()))$
+^I{$
+^I^IsendError(client, "443", targetName + " " + channelName + " :is already on channel");$
+^I^Ireturn;$
+^I}$
+^I$
+^I/*Message de INVITE*/$
+^Ichannel->addInvited(target->get_fd(), target);$
+^Iclient.addToReceptionBuffer(":ircserv 341 " + client.get_nickname() + " " + targetName + " " + channelName + "\r\n");$
+^Itarget->addToReceptionBuffer(":" + client.get_nickname() + " INVITE " + targetName + " " + channelName + "\r\n");$
+}$
+$
+void CommandHandler::handleTopic(Server& server, Client& client, const t_msg &msg)$
+{$
+^Iif (msg.params == "")$
+^I{$
+^I^IsendError(client, "461", "TOPIC :Not enough parameters");$
+^I^Ireturn;$
+^I}$
+$
+^I/*Extrait le Nickname*/$
+^Istd::string channelName;$
+^Istd::string newTopic;$
+^Isize_t space = msg.params.find(" ");$
+^Iif (space == std::string::npos)$
+^I^IchannelName = msg.params;$
+^Ielse $
+^I{^I$
+^I^IchannelName = msg.params.substr(0, space);$
+^I^InewTopic = msg.params.substr(space + 1);$
+^I}$
+^I/*retrait des : pour le topic*/$
+^Iif (!newTopic.empty() && newTopic[0] == ':')$
+^I^InewTopic = newTopic.substr(1);$
+^I$
+^I/*Si channel n'existe pas, message d'erreur*/$
+^IChannel* channel = server.getChannel(channelName);$
+^Iif (!channel)$
+^I{$
+^I^IsendError(client, "403", channelName + " :No such channel");$
+^I^Ireturn;$
+^I}$
+^I/*Si client pas membre, message d'erreur*/$
+^Iif (!channel->isMember(client.get_fd()))$
+^I{$
+^I^IsendError(client, "442", channelName + " :You're not on that channel");$
+^I^Ireturn;$
+^I}$
+^Iif(msg.params.find(":") == std::string::npos)$
+^I{$
+^I^Iif (channel->getTopic().empty())$
+^I^I^Iclient.addToReceptionBuffer(":ircserv 331 " + client.get_nickname() + " " + channelName + " :No topic is set\r\n");$
+^I^Ielse$
+^I^I^Iclient.addToReceptionBuffer(":ircserv 332 " + client.get_nickname() + " " + channelName + " :" + channel->getTopic() + "\r\n");$
+^I^Ireturn;$
+^I}$
+^I$
+^Iif(channel->isTopicRestricted() && !channel->isOperator(client.get_fd()))$
+^I{$
+^I^IsendError(client, "482", channelName + " :You're not channel operator");$
+^I^Ireturn;$
+^I}$
+^Ichannel->setTopic(newTopic);$
+^I/*Message de TOPIC*/$
+^Ichannel->broadcast(":" + client.get_nickname() + " TOPIC " + channelName + " :" + newTopic + "\r\n");$
+}$
+$
+void CommandHandler::handleMode(Server& server, Client& client, const t_msg &msg)$
+{$
+^Iif (msg.params == "")$
+^I{$
+^I^IsendError(client, "461", "MODE :Not enough parameters");$
+^I^Ireturn;$
+^I}$
+^Iif (msg.params[0] != '#')$
+^I{$
+^I^IsendError(client, "403", msg.params + " :No such channel");$
+^I^Ireturn;$
+^I}$
+$
+^Isize_t spaceOne = msg.params.find(" ");$
+^Istd::string channelName;$
+^Iif (spaceOne != std::string::npos)$
+^I^IchannelName = msg.params.substr(0, spaceOne);$
+^Ielse$
+^I^IchannelName = msg.params;$
+$
+^IChannel* channel = server.getChannel(channelName);$
+^Iif (!channel)$
+^I{$
+^I^IsendError(client, "403", channelName + " :No such channel");$
+^I^Ireturn;$
+^I}$
+^Iif (!channel->isMember(client.get_fd()))$
+^I{$
+^I^IsendError(client, "442", channelName + " :You're not on that channel");$
+^I^Ireturn;$
+^I}$
+^I$
+^I/*Mode?*/$
+^Iif (spaceOne == std::string::npos)$
+^I{$
+^I^Iclient.addToReceptionBuffer(":ircserv 324 " + client.get_nickname() + " " + channelName + " " + channel->getModeString() + "\r\n");$
+^I^Ireturn;$
+^I}$
+^Istd::string mode;$
+^Istd::string param;$
+^Istd::string restOne = msg.params.substr(spaceOne + 1);$
+^Isize_t spaceTwo = restOne.find(" ");$
+^Iif (spaceTwo != std::string::npos)$
+^I{$
+^I^Imode = restOne.substr(0, spaceTwo);$
+^I^Istd::string restTwo = restOne.substr(spaceTwo + 1);$
+^I^Iif (!restTwo.empty())$
+^I^I^Iparam = restTwo;$
+^I}$
+^Ielse$
+^I^Imode = restOne;$
+$
+^Iif (!channel->isOperator(client.get_fd()))$
+^I{$
+^I^IsendError(client, "482", channelName + " :You're not channel operator");$
+^I^Ireturn;$
+^I}$
+$
+^I/*handle mode*/$
+^Iif (mode == "+i")$
+^I{$
+^I^Ichannel->setInviteOnly(1);$
+^I^Ichannel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + "\r\n");$
+^I}$
+^Ielse if (mode == "-i")$
+^I{$
+^I^Ichannel->setInviteOnly(0);$
+^I^Ichannel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + "\r\n");$
+^I}$
+^Ielse if (mode == "+t")$
+^I{$
+^I^Ichannel->setTopicRestricted(1);$
+^I^Ichannel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + "\r\n");$
+^I}$
+^Ielse if (mode == "-t")$
+^I{$
+^I^Ichannel->setTopicRestricted(0);$
+^I^Ichannel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + "\r\n");$
+^I}$
+^Ielse if (mode == "+k")$
+^I{$
+^I^Iif (param.empty())$
+^I^I{$
+^I^I^IsendError(client, "461", "MODE :Not enough parameters");$
+^I^I^Ireturn;$
+^I^I}$
+^I^Ielse$
+^I^I{$
+^I^I^Ichannel->setKey(param);$
+^I^I^Ichannel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + " " + param + "\r\n");$
+^I^I}$
+^I}$
+^Ielse if (mode == "-k")$
+^I{$
+^I^Ichannel->setKey("");$
+^I^Ichannel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + "\r\n");$
+^I}$
+^Ielse if (mode == "+l")$
+^I{$
+^I^Iif (param.empty())$
+^I^I{$
+^I^I^IsendError(client, "461", "MODE :Not enough parameters");$
+^I^I^Ireturn;$
+^I^I}$
+^I^Ielse$
+^I^I{$
+^I^I^Iint limit = atoi(param.c_str());$
+^I^I^Iif(limit > 0)$
+^I^I^I{$
+^I^I^I^Ichannel->setUserLimit(limit);$
+^I^I^I^Ichannel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + " " + param + "\r\n");$
+^I^I^I}$
+^I^I^Ielse$
+^I^I^I{$
+^I^I^I^IsendError(client, "461", "MODE :Not enough parameters");$
+^I^I^I^Ireturn;$
+^I^I^I}$
+^I^I}$
+^I}$
+^Ielse if (mode == "-l")$
+^I{$
+^I^Ichannel->setUserLimit(0);$
+^I^Ichannel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + "\r\n");$
+^I}$
+^Ielse if (mode == "+o")$
+^I{$
+^I^Iif (param.empty())$
+^I^I{$
+^I^I^IsendError(client, "461", "MODE :Not enough parameters");$
+^I^I^Ireturn;$
+^I^I}$
+^I^Ielse$
+^I^I{$
+^I^I^IClient* target = server.getClientByNickName(param);$
+^I^I^Iif(!target)$
+^I^I^I{$
+^I^I^I^IsendError(client, "401", param + " :No such nick");$
+^I^I^I^Ireturn;$
+^I^I^I}$
+^I^I^Iif(!channel->isMember(target->get_fd()))$
+^I^I^I{$
+^I^I^I^IsendError(client, "441", param + " " + channelName + " :They aren't on that channel");$
+^I^I^I^Ireturn;$
+^I^I^I}$
+^I^I^Ichannel->addOperator(target->get_fd(),target);$
+^I^I^Ichannel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + " " + param + "\r\n");$
+^I^I}$
+^I}$
+^Ielse if (mode == "-o")$
+^I{$
+^I^Iif (param.empty())$
+^I^I{$
+^I^I^IsendError(client, "461", "MODE :Not enough parameters");$
+^I^I^Ireturn;$
+^I^I}$
+^I^Ielse$
+^I^I{$
+^I^I^IClient* target = server.getClientByNickName(param);$
+^I^I^Iif(!target)$
+^I^I^I{$
+^I^I^I^IsendError(client, "401", param + " :No such nick");$
+^I^I^I^Ireturn;$
+^I^I^I}$
+^I^I^Iif(!channel->isMember(target->get_fd()))$
+^I^I^I{$
+^I^I^I^IsendError(client, "441", param + " " + channelName + " :They aren't on that channel");$
+^I^I^I^Ireturn;$
+^I^I^I}$
+^I^I^Ichannel->removeOperator(target->get_fd());$
+^I^I^Ichannel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + " " + param + "\r\n");$
+^I^I}$
+^I}$
+^Ielse$
+^I^IsendError(client, "472", mode + " :is unknown mode char");$
+}$
+$
+void CommandHandler::handlePing(Server& server, Client& client, const t_msg &msg)$
+{$
+^I(void)server;$
+^Iif (msg.params == "")$
+^I{$
+^I^IsendError(client, "461", "PING :Not enough parameters");$
+^I^Ireturn;$
+^I}$
+^Iclient.addToReceptionBuffer(":ircserv PONG " + msg.params + "\r\n");^I$
+}$
+$
+void CommandHandler::handleQuit(Server& server, Client& client, const t_msg &msg)$
+{$
+^Istd::string reason;$
+^Iif (msg.params.empty())$
+^I^Ireason = "Leaving";^I$
+^Ielse $
+^I^Ireason = msg.params;$
+^Iif(!reason.empty() && reason[0] == ':')$
+^I^Ireason = reason.substr(1);$
+^Iserver.disconnectClient(client.get_fd(), reason);$
+}$
+/* ************************************************************************** */$
+/*                                                                            */$
+/*                                                        :::      ::::::::   */$
+/*   main.cpp                                           :+:      :+:    :+:   */$
+/*                                                    +:+ +:+         +:+     */$
+/*   By:  <@student.42.fr>          +#+  +:+       +#+        */$
+/*                                                +#+#+#+#+#+   +#+           */$
+/*   Created: 2026/11/18 19:04:44 by           #+#    #+#             */$
+/*   Updated: 2026/12/02 11:21:18 by          ###   ########.fr       */$
+/*                                                                            */$
+/* ************************************************************************** */$
+$
+#include <iostream>$
+#include "../inc/colors.hpp"$
+#include "../inc/Server.hpp"$
+#include "../inc/mainUtils.hpp"$
+$
+volatile sig_atomic_t g_stop = 0;$
+$
+int main(int ac, char **av)$
+{$
+^Iif (ac != 3)$
+^I^Ireturn std::cerr << BL_RED << "Error: Wrong Argument.\n" << RESET, 0;  $
+$
+^Istruct sigaction sa;$
+^IsignalInit(&sa);$
+$
+^Itry$
+^I{$
+^I^IServer server(atoi(av[1]), av[2]);$
+^I^Iserver.init();$
+^I^Iwhile(!g_stop)$
+^I^I^Iserver.run();$
+^I}$
+^Icatch(std::exception &e)$
+^I{$
+^I^Istd::cerr << BL_RED << e.what() << RESET << "\n";$
+^I}$
+}/* ************************************************************************** */$
+/*                                                                            */$
+/*                                                        :::      ::::::::   */$
+/*   mainUtils.cpp                                      :+:      :+:    :+:   */$
+/*                                                    +:+ +:+         +:+     */$
+/*   By:  <@student.42.fr>          +#+  +:+       +#+        */$
+/*                                                +#+#+#+#+#+   +#+           */$
+/*   Created: 2026/11/18 20:12:02 by           #+#    #+#             */$
+/*   Updated: 2026/12/02 11:21:26 by          ###   ########.fr       */$
+/*                                                                            */$
+/* ************************************************************************** */$
+$
+#include "../inc/mainUtils.hpp"$
+$
+bool^IcheckArgs(char **av)$
+{$
+^Istd::string port = av[1];$
+^Istd::string pass = av[2];$
+$
+^Ireturn ((port.find_first_not_of("0123456789") || pass.empty()));$
+}$
+$
+void^IsignalInit(struct sigaction *sa)$
+{$
+^Istd::memset(sa, 0, sizeof(*sa));$
+^Isigemptyset(&sa->sa_mask);$
+^Isa->sa_flags = 0;$
+$
+^I// 1. Ignorer SIGPIPE$
+^Isa->sa_handler = SIG_IGN;$
+^Isigaction(SIGPIPE, sa, NULL);$
+$
+^I// 2. Attraper SIGINT et SIGQUIT$
+^Isa->sa_handler = signalHandler;$
+^Isigaction(SIGINT, sa, NULL);$
+^Isigaction(SIGQUIT, sa, NULL);$
+}$
+$
+void signalHandler(int signum)$
+{$
+^Iif (signum == SIGINT || signum == SIGQUIT)$
+^I^Ig_stop = 1;$
+}/* ************************************************************************** */$
+/*                                                                            */$
+/*                                                        :::      ::::::::   */$
+/*   Server.cpp                                         :+:      :+:    :+:   */$
+/*                                                    +:+ +:+         +:+     */$
+/*   By: >          +#+  +:+       +#+        */$
+/*                                                +#+#+#+#+#+   +#+           */$
+/*   Created: 2026/11/19 16:09:50 by           #+#    #+#             */$
+/*   Updated: 2026/12/03 18:15:21 by          ###   ########.fr       */$
+/*                                                                            */$
+/* ************************************************************************** */$
+$
+#include "../inc/Server.hpp"$
+$
+/*-----------------------------------------------------------------------------------------------------------*/$
+//CANONIC FORM$
+$
+Server::Server() : _port(6667) , _serverFd(-1)$
+{$
+}$
+$
+Server::Server(int port, const std::string &password) : _port(port), _serverFd(-1), _password(password)$
+{$
+}$
+$
+Server::Server(const Server &src)$
+{$
+^I(void)src;$
+}$
+$
+void Server::closeClientsMap()$
+{$
+^Iclient_iterator it = _clients.begin();$
+$
+^Iwhile (it != _clients.end())$
+^I{$
+^I^Iclose(it->first);$
+^I^Idelete(it->second);$
+^I^Iit++;$
+^I}$
+^I_clients.clear();$
+}$
+$
+void Server::closeChannelsMap()$
+{$
+^Ichannel_iterator it = _channels.begin();$
+$
+^Iwhile (it != _channels.end())$
+^I{$
+^I^Idelete (it->second);$
+^I^Iit++;$
+^I}$
+^I_channels.clear();$
+}$
+$
+void Server::closeFds()$
+{$
+^Iif (_serverFd >= 0)$
+^I{$
+^I^Iclose(_serverFd);$
+^I^I_serverFd = -1;$
+^I}$
+^I_pollFds.clear();$
+}$
+$
+Server::~Server()$
+{$
+^IcloseClientsMap();$
+^IcloseChannelsMap();$
+^IcloseFds();$
+}$
+$
+Server& Server::operator=(const Server &rhs)$
+{$
+^I(void)rhs;$
+^Ireturn *this;$
+}$
+$
+/*-----------------------------------------------------------------------------------------------------------*/$
+//INIT SERVER SOCKET$
+$
+void Server::createSocket()$
+{$
+^I/*$
+^I^IAF_INET = IPV4$
+^I^ISOCK_STREAM = Socket de type TCP$
+^I^IIPPROTO_TCP = Protocole de type TCP$
+^I*/$
+^I_serverFd = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);$
+^Iif (_serverFd < 0)$
+^I^Ithrow(std::runtime_error("Error: failed to create socket."));$
+}$
+$
+void Server::setSocket()$
+{$
+^Iint opt = 1;$
+$
+^I/*No time wait between server connections*/$
+^Iif (setsockopt(_serverFd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)))$
+^I^Ithrow(std::runtime_error("Error: setsockopt failed."));$
+$
+^I/*Enable nonblock mode*/ $
+^Iif (fcntl(_serverFd, F_SETFL, O_NONBLOCK))$
+^I^Ithrow(std::runtime_error("Error: fcntl failed."));$
+}$
+$
+void Server::bindSocket()$
+{$
+^I/*Creer un struct pour recuperer l'adresse du server*/$
+^Isockaddr_in serverAddr;$
+$
+^I/*On defini le type d'adresse du server*/$
+^Istd::memset(&serverAddr, 0, sizeof(serverAddr));$
+^IserverAddr.sin_family = AF_INET;^I^I^I^I^I^I//bind IPV4$
+^IserverAddr.sin_addr.s_addr = INADDR_ANY;^I^I^I^I//bind with any host IP$
+^IserverAddr.sin_port = htons(_port);^I^I^I^I^I^I//bind port$
+$
+^I/*On le lie a son socket*/$
+^Iif (bind(_serverFd, (struct sockaddr*)&serverAddr, sizeof(serverAddr)))$
+^I^Ithrow(std::runtime_error("Error: bind failed."));$
+}$
+$
+void Server::addPollFds(int fd)$
+{$
+^Istruct pollfd pfd;$
+^Ipfd.fd = fd;$
+^Ipfd.events = POLLIN;$
+^Ipfd.revents = 0;$
+^I_pollFds.push_back(pfd);$
+}$
+$
+void Server::init()$
+{$
+^IcreateSocket();$
+^IsetSocket();$
+^IbindSocket();$
+^Ilisten(_serverFd, SOMAXCONN);$
+^IaddPollFds(_serverFd);$
+}$
+$
+/*-----------------------------------------------------------------------------------------------------------*/$
+//RUN LOOP$
+$
+void Server::setPollEvents()$
+{$
+^I/*active ou desactive la surveillance de l'evenement POLLOUT*/$
+^Ifor (size_t i = 1; i < _pollFds.size(); ++i)$
+^I{$
+^I^Iint fd = _pollFds[i].fd;$
+^I^Iif (_clients.count(fd) && !_clients[fd]->getReceivedFromServer().empty())$
+^I^I^I_pollFds[i].events |= POLLOUT;$
+^I^Ielse$
+^I^I^I_pollFds[i].events &= ~POLLOUT;$
+^I}$
+}$
+$
+void Server::run()$
+{$
+^I/*active ou desactive la surveillance de l'evenement POLLOUT*/$
+^IsetPollEvents();$
+$
+^I/*Programmme en attente d'evenement sur son socket*/$
+^Ipoll(&_pollFds[0], _pollFds.size(), -1);$
+$
+^I/*Gere l'arrivee d'un nouveaux client*/$
+^Iif (_pollFds[0].revents & POLLIN)$
+^I^IacceptNewClient();$
+$
+^I/*Reception ou envoie des donnees*/$
+^Ifor (size_t i = 1; i < _pollFds.size(); i++)$
+^I{ ^I$
+^I^Iif (_pollFds[i].revents & POLLIN)$
+^I^I{$
+^I^I^Iint ret = receiveFromClient(_pollFds[i].fd, _clients[_pollFds[i].fd]);$
+^I^I^Iif (ret == -1)$
+^I^I^I{$
+^I^I^I^IdisconnectClient(_pollFds[i].fd, "error: recv()."), --i;$
+^I^I^I^Icontinue;$
+^I^I^I}$
+^I^I^Iif (ret == -2)$
+^I^I^I{$
+^I^I^I^I--i;$
+^I^I^I^Icontinue;$
+^I^I^I}$
+^I^I}$
+^I^Iif (_pollFds[i].revents & POLLOUT)$
+^I^I^Iif (sendToClient(_pollFds[i].fd, _clients[_pollFds[i].fd]) == -1)$
+^I^I^I^IdisconnectClient(_pollFds[i].fd, "error: send()"), --i;$
+^I}$
+}$
+$
+/*-----------------------------------------------------------------------------------------------------------*/$
+//HANDLE CLIENT$
+$
+void Server::acceptNewClient()$
+{$
+^I/*Creer une structure pour recuperer les infos sur l'adresse du client*/$
+^Istruct sockaddr_in clientAddr;$
+^Istd::memset(&clientAddr, 0, sizeof(clientAddr));$
+^Isocklen_t addrLen = sizeof(clientAddr);$
+$
+^I/*Recupere l'adresse du client*/$
+^Iint clientFd = accept(_serverFd, (struct sockaddr *)&clientAddr, &addrLen);$
+^Iif (clientFd < 0) return;$
+$
+^I/*Set le Client en mode non bloquant*/$
+^Ifcntl(clientFd, F_SETFL, O_NONBLOCK);$
+$
+^I/*Ajoute le nouveaux client dans la map(fd, client)*/$
+^I_clients[clientFd] = new Client(clientFd, inet_ntoa(clientAddr.sin_addr));$
+$
+^I/*creer le pollfd du nouveaux client*/$
+^IaddPollFds(clientFd);$
+$
+^Istd::cout << "New client accepted at sock [" <<  clientFd << "] M-bM-^\M-^E\n";$
+^I_clients[clientFd]->set_nickname("client 1");$
+}$
+$
+int Server::receiveFromClient(int fd, Client *client)$
+{$
+^Iif (!isConnectedClient(fd)) return 0;$
+$
+^Ichar buf[1024];$
+^Ierrno = 0;$
+^Istd::memset(&buf, 0, sizeof(buf));$
+^I$
+^I/*recupere la taille du message recu*/$
+^Issize_t bytesRead = recv(fd, buf, sizeof(buf) -1, 0);$
+$
+^I/*Check les deconnection ou les erreur de reseau*/$
+^Iif (bytesRead <= 0 && errno != EAGAIN && errno != EWOULDBLOCK) return -1;$
+$
+^I/*stock les donnees recu*/$
+^Iclient->buf_append(buf);$
+$
+^I/*On extrait et execute chaque lignes*/$
+^Iwhile (client->buf_complete())$
+^I{$
+^I^Istd::string line = client->getNextCommand();$
+^I^I_cmdHandler.execute(*this, *client , line);$
+^I^I/*vM-CM-)rification : est-ce que ce client existe encore?*/$
+^I^Iif (!isConnectedClient(fd))$
+^I^I^Ireturn -2;$
+^I}$
+^Ireturn 1;$
+}$
+$
+int Server::sendToClient(int fd,Client *client)$
+{ $
+^Iif (!isConnectedClient(fd)) return 0;$
+$
+^I/*recuper le buffer de sorti du client*/$
+^Istd::string out = client->getReceivedFromServer();$
+^I$
+^Iif (out.empty()) return 0;$
+$
+^I/*envoie des donnees*/$
+^Issize_t bytesWrite = send(fd, out.c_str(), out.size(), 0);$
+$
+^I/*Check les deconnection ou les erreur de reseau*/$
+^Iif (bytesWrite <= 0 && errno != EAGAIN && errno != EWOULDBLOCK) return -1 ;$
+$
+^I/*efface la partie du buffer qui a ete envoye*/$
+^Iclient->clearSentBytes(bytesWrite);$
+^Ireturn 1;$
+}$
+$
+void Server::disconnectClient(int fd, std::string reason)$
+{$
+ $
+^I/*retire la socket du client*/$
+^Ifor (size_t i = 1; i < _pollFds.size(); ++i)$
+^I{$
+^I^Iif (_pollFds[i].fd == fd)$
+^I^I{$
+^I^I^I_pollFds.erase(_pollFds.begin() + i);$
+^I^I^Ibreak;$
+^I^I}$
+^I}$
+$
+^I/*Ferme le descripteur de fichier*/$
+^IClient* client = getClientByFd(fd);$
+^Istd::string nick = client->get_nickname();$
+^I$
+^Ichannel_iterator it = _channels.begin();$
+    while (it != _channels.end())$
+    {$
+        if (it->second->isMember(fd))$
+^I^I{$
+^I^I^Iit->second->broadcast(":" + nick + " QUIT :" + reason + "\r\n", fd);$
+            it->second->removeMember(fd);$
+^I^I^Iit->second->removeOperator(fd);$
+^I^I^Iif(it->second->isEmpty())$
+^I^I^I{$
+^I^I^I^Idelete it->second;$
+^I^I^I^I_channels.erase(it++);$
+^I^I^I^Icontinue;$
+^I^I^I}$
+^I^I}$
+        it++;$
+    }$
+^Iclose(fd);$
+^I$
+^I/*libere la memoire alloue au client*/$
+^Iclient_iterator itc = _clients.find(fd);$
+^Iif (itc != _clients.end())$
+^I{$
+^I^Idelete itc->second;$
+^I^I_clients.erase(itc);$
+^I}$
+^Istd::cout << reason << "\n";$
+}$
+$
+bool Server::isConnectedClient(int fd)$
+{ $
+^Iclient_iterator it = _clients.find(fd);$
+^Ireturn ((it != _clients.end()));$
+}$
+$
+bool isSpecial(char c)$
+{$
+^Ireturn (c == '[' || c == ']' || c == '\'' || c == '`' || c == '_' || c == '^' || c == '{' || c == '|' || c == '}');$
+}$
+$
+$
+bool Server::isValideNickname(std::string nickName)$
+{^I $
+^Iif (nickName.empty() || nickName.size() > 9) return false;$
+^Ifor (size_t i = 0; i < nickName.size(); i++)$
+^I{$
+^I^Iif (i == 0)$
+^I^I^Iif (!(std::isalpha(nickName[i]) || isSpecial(nickName[i]))) return false; $
+^I^Iif (!(std::isalnum(nickName[i]) || isSpecial(nickName[i])) || nickName[i] == '-') return false; $
+^I}$
+^Ireturn true;$
+}$
+$
+bool Server::isNickInUse(std::string nickName)$
+{$
+^Iclient_iterator it = _clients.begin();$
+^Iwhile (it != _clients.end())$
+^I{$
+^I^Iif (it->second->get_nickname() == nickName) $
+^I^I^Ireturn true;$
+^I^Iit++;$
+^I}$
+^Ireturn false;$
+}$
+$
+std::string Server::getPassword() const$
+{$
+^Ireturn _password;$
+}$
+$
+Client* Server::getClientByFd(int fd)$
+{$
+^Iclient_iterator it = _clients.find(fd);$
+^Iif (it != _clients.end())$
+^I^Ireturn it->second;$
+^Ireturn NULL;$
+}$
+$
+Client* Server::getClientByNickName(const std::string &nickname)$
+{$
+^Iclient_iterator it = _clients.begin();$
+^Iwhile (it != _clients.end())$
+^I{$
+^I^Iif (it->second->get_nickname() == nickname)$
+^I^I^Ireturn it->second;$
+^I^I++it;$
+^I}$
+^Ireturn NULL;$
+}$
+$
+$
+/*-----------------------------------------------------------------------------------------------------------*/$
+//HANDLE CHANNNEL$
+$
+Channel* Server::getChannel(const std::string &name)$
+{$
+^Ichannel_iterator it = _channels.begin();$
+^Iwhile (it != _channels.end())$
+^I{$
+^I^Iif (it->second->getName() == name)$
+^I^I^Ireturn it->second;$
+^I^Iit++;$
+^I}$
+^Ireturn NULL;$
+}$
+$
+void Server::createChannel(const std::string &name, Client *creator)$
+{$
+^Iif (getChannel(name)) return;$
+$
+^IChannel* newChan = new Channel(name);$
+^InewChan->addMember(creator->get_fd(), creator);$
+^InewChan->addOperator(creator->get_fd(), creator);$
+$
+^I_channels[name]= newChan;$
+}$
+$
+void Server::removeEmptyChan(const std::string &name)$
+{$
+^IChannel* channel = getChannel(name);$
+^Iif (channel->isEmpty())$
+^I{$
+^I^Idelete channel; $
+^I^I_channels.erase(name);$
+^I}$
+}

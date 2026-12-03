@@ -6,7 +6,7 @@
 /*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 17:02:59 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/12/02 11:20:33 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/03 18:51:06 by gbenaroc         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,6 +26,7 @@
 #include <stdexcept>
 #include <cstring>
 #include <cstdlib>
+#include <cctype>
 
 #include <vector>
 #include <map>

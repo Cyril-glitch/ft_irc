@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Channel.hpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
+/*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 17:02:59 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/12/03 15:43:44 by cycolonn         ###   ########.fr       */
+/*   Updated: 2026/12/03 18:50:21 by gbenaroc         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -69,7 +69,7 @@ class Channel
 		/*Displays*/
 		void broadcast(const std::string&message, int excludeFd = -1);
 
-		typedef typename std::map<std::string, Channel*>::iterator channel_iterator;
+		typedef std::map<std::string, Channel*>::iterator channel_iterator;
 		typedef std::map<int, Client *>::const_iterator client_const_iterator;
 		typedef std::map<int, Client *>::iterator client_iterator;
 

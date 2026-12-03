@@ -6,7 +6,7 @@
 /*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/18 19:04:44 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/12/02 11:21:18 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/03 19:06:45 by gbenaroc         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,7 @@ volatile sig_atomic_t g_stop = 0;
 
 int main(int ac, char **av)
 {
-	if (ac != 3)
+	if (ac != 3 || !checkArgs(av))
 		return std::cerr << BL_RED << "Error: Wrong Argument.\n" << RESET, 0;  
 
 	struct sigaction sa;

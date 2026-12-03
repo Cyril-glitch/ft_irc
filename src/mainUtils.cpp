@@ -6,7 +6,7 @@
 /*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/18 20:12:02 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/12/02 11:21:26 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/03 19:06:39 by gbenaroc         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,8 @@ bool	checkArgs(char **av)
 	std::string port = av[1];
 	std::string pass = av[2];
 
-	return ((port.find_first_not_of("0123456789") || pass.empty()));
+	if ((port.find_first_not_of("0123456789") !=  std::string::npos ) || pass.empty()) return false;
+	return true;
 }
 
 void	signalInit(struct sigaction *sa)
