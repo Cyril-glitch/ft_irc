@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
+/*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 16:09:50 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/12/03 18:51:28 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/03 20:03:548 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -154,6 +154,14 @@ void Server::setPollEvents()
 	}
 }
 
+int Server::HandleErr(int fd, Client *client, int err, const std::string &reason,size_t &i)
+{
+	if (err == -1) disconnectClient(fd, client, reason);
+	if (err == -1 || err == -2) i--;
+	else return 0; 
+	return  1;
+}
+
 void Server::run()
 {
 	/*active ou desactive la surveillance de l'evenement POLLOUT*/
@@ -169,23 +177,19 @@ void Server::run()
 	/*Reception ou envoie des donnees*/
 	for (size_t i = 1; i < _pollFds.size(); i++)
 	{ 	
+		int fd = _pollFds[i].fd;
+		Client *cur_client = _clients[fd];  
+
 		if (_pollFds[i].revents & POLLIN)
 		{
-			int ret = receiveFromClient(_pollFds[i].fd, _clients[_pollFds[i].fd]);
-			if (ret == -1)
-			{
-				disconnectClient(_pollFds[i].fd, "error: recv()."), --i;
-				continue;
-			}
-			if (ret == -2)
-			{
-				--i;
-				continue;
-			}
+			int err = receiveFromClient(fd,cur_client);
+			if (HandleErr(fd,cur_client, err, "Error: recv().",i)) continue;			
 		}
 		if (_pollFds[i].revents & POLLOUT)
-			if (sendToClient(_pollFds[i].fd, _clients[_pollFds[i].fd]) == -1)
-				disconnectClient(_pollFds[i].fd, "error: send()"), --i;
+		{
+			int err = sendToClient(fd, cur_client);
+			if (HandleErr(fd,cur_client, err,"Error: send()", i)) continue;
+		}
 	}
 }
 
@@ -211,9 +215,6 @@ void Server::acceptNewClient()
 
 	/*creer le pollfd du nouveaux client*/
 	addPollFds(clientFd);
-
-	std::cout << "New client accepted at sock [" <<  clientFd << "] ✅\n";
-	_clients[clientFd]->set_nickname("client 1");
 }
 
 int Server::receiveFromClient(int fd, Client *client)
@@ -228,7 +229,7 @@ int Server::receiveFromClient(int fd, Client *client)
 	ssize_t bytesRead = recv(fd, buf, sizeof(buf) -1, 0);
 
 	/*Check les deconnection ou les erreur de reseau*/
-	if (bytesRead <= 0 && errno != EAGAIN && errno != EWOULDBLOCK) return -1;
+	if (bytesRead <= 0) return -1;
 
 	/*stock les donnees recu*/
 	client->buf_append(buf);
@@ -238,9 +239,7 @@ int Server::receiveFromClient(int fd, Client *client)
 	{
 		std::string line = client->getNextCommand();
 		_cmdHandler.execute(*this, *client , line);
-		/*vérification : est-ce que ce client existe encore?*/
-		if (!isConnectedClient(fd))
-			return -2;
+		if (!isConnectedClient(fd)) return -2;
 	}
 	return 1;
 }
@@ -258,16 +257,18 @@ int Server::sendToClient(int fd,Client *client)
 	ssize_t bytesWrite = send(fd, out.c_str(), out.size(), 0);
 
 	/*Check les deconnection ou les erreur de reseau*/
-	if (bytesWrite <= 0 && errno != EAGAIN && errno != EWOULDBLOCK) return -1 ;
+	if (bytesWrite <= 0) return -1 ;
 
 	/*efface la partie du buffer qui a ete envoye*/
 	client->clearSentBytes(bytesWrite);
 	return 1;
 }
 
-void Server::disconnectClient(int fd, std::string reason)
+/*-----------------------------------------------------------------------------------------------------------*/
+//disconnectClient
+
+void Server::unplugClient(int fd)
 {
- 
 	/*retire la socket du client*/
 	for (size_t i = 1; i < _pollFds.size(); ++i)
 	{
@@ -277,30 +278,10 @@ void Server::disconnectClient(int fd, std::string reason)
 			break;
 		}
 	}
+}
 
-	/*Ferme le descripteur de fichier*/
-	Client* client = getClientByFd(fd);
-	std::string nick = client->get_nickname();
-	
-	channel_iterator it = _channels.begin();
-    while (it != _channels.end())
-    {
-        if (it->second->isMember(fd))
-		{
-			it->second->broadcast(":" + nick + " QUIT :" + reason + "\r\n", fd);
-            it->second->removeMember(fd);
-			it->second->removeOperator(fd);
-			if(it->second->isEmpty())
-			{
-				delete it->second;
-				_channels.erase(it++);
-				continue;
-			}
-		}
-        it++;
-    }
-	close(fd);
-	
+void Server::clearFromClientMap(int fd)
+{
 	/*libere la memoire alloue au client*/
 	client_iterator itc = _clients.find(fd);
 	if (itc != _clients.end())
@@ -308,8 +289,18 @@ void Server::disconnectClient(int fd, std::string reason)
 		delete itc->second;
 		_clients.erase(itc);
 	}
-	std::cout << reason << "\n";
 }
+
+void Server::disconnectClient(int fd, Client *client, const std::string &reason)
+{ 	
+	unplugClient(fd);
+	removeFromChannels(fd, client, reason);
+	close(fd);
+	clearFromClientMap(fd);	
+}
+
+/*-----------------------------------------------------------------------------------------------------------*/
+//Getters Setters
 
 bool Server::isConnectedClient(int fd)
 { 
@@ -402,9 +393,34 @@ void Server::createChannel(const std::string &name, Client *creator)
 void Server::removeEmptyChan(const std::string &name)
 {
 	Channel* channel = getChannel(name);
+	if (!channel)
+		 return ;
 	if (channel->isEmpty())
 	{
 		delete channel; 
 		_channels.erase(name);
 	}
+}
+
+void Server::removeFromChannels(int fd, Client *client, const std::string &reason)
+{
+	if (!client) return;
+
+	channel_iterator it = _channels.begin();
+    while (it != _channels.end())
+    {
+        if (it->second->isMember(fd))
+		{
+			it->second->broadcast(":" + client->get_nickname() + " QUIT :" + reason + "\r\n", fd);
+            it->second->removeMember(fd);
+			it->second->removeOperator(fd);
+			if(it->second->isEmpty())
+			{
+				delete it->second;
+				_channels.erase(it++);
+				continue;
+			}
+		}
+        it++;
+    }
 }

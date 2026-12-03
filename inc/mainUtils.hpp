@@ -6,7 +6,7 @@
 /*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/18 20:15:13 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/11/25 17:01:28 by cycolonn         ###   ########.fr       */
+/*   Updated: 2026/12/03 19:58:32 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,6 +23,6 @@ extern volatile sig_atomic_t g_stop;
 
 bool    checkArgs(char **av);
 void    signalInit(struct sigaction *sa);
-void signalHandler(int signum);
+void    signalHandler(int signum);
 
 #endif

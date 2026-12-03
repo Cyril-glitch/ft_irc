@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
+/*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 17:02:59 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/12/03 18:51:06 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/03 21:01:12 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -62,10 +62,11 @@ class Server
 		bool isValideNickname(std::string nickname);
 		bool isNickInUse(std::string nickname);
 
-		void	 createChannel(const std::string& name, Client* creator);
-		void	 removeEmptyChan(const std::string& name);
+		void createChannel(const std::string& name, Client* creator);
+		void removeEmptyChan(const std::string& name);
+		void removeFromChannels(int fd, Client *client,const std::string& reason);
 
-		void disconnectClient(int fd, std::string reason);
+		void disconnectClient(int fd, Client *client, const std::string &reason);
 
 		private:
 
@@ -92,6 +93,9 @@ class Server
 		void closeClientsMap();
 		void closeChannelsMap();
 		void closeFds(); 
+		void unplugClient(int fd);
+		void clearFromClientMap(int fd);
+		int HandleErr(int fd, Client *client, int ret, const std::string &reason,size_t &i);
 };
 
 #endif

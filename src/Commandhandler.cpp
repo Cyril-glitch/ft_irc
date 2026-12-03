@@ -6,7 +6,7 @@
 /*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/26 13:18:25 by gbenaroc          #+#    #+#             */
-/*   Updated: 2026/12/03 18:12:33 by cycolonn         ###   ########.fr       */
+/*   Updated: 2026/12/03 19:51:06 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -750,5 +750,5 @@ void CommandHandler::handleQuit(Server& server, Client& client, const t_msg &msg
 		reason = msg.params;
 	if(!reason.empty() && reason[0] == ':')
 		reason = reason.substr(1);
-	server.disconnectClient(client.get_fd(), reason);
+	server.disconnectClient(client.get_fd(), &client,reason);
 }
