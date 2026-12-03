@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
+/*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 17:02:59 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/12/01 16:29:49 by cycolonn         ###   ########.fr       */
+/*   Updated: 2026/12/02 11:20:33 by gbenaroc         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,51 +49,48 @@ class Server
 		void init();
 		void run();
 
-        typedef typename std::map<int, Client*>::iterator client_iterator;
-        typedef typename std::vector<struct pollfd>::iterator pollfd_iterator;
-        typedef typename std::map<std::string, Channel*>::iterator channel_iterator;
-
+		typedef typename std::map<int, Client*>::iterator client_iterator;
+		typedef typename std::vector<struct pollfd>::iterator pollfd_iterator;
+		typedef typename std::map<std::string, Channel*>::iterator channel_iterator;
  
-        std::string getPassword() const;
-        Client* getClientByFd(int fd);
-        Client* getClientByNickName(const std::string &nickname);
-        Channel* getChannel(const std::string& name);
+		std::string getPassword() const;
+		Client* getClientByFd(int fd);
+		Client* getClientByNickName(const std::string &nickname);
+		Channel* getChannel(const std::string& name);
 
-        bool isValideNickname(std::string nickname);
-        bool isNickInUse(std::string nickname);
-        
-        void    createChannel(const std::string& name, Client* creator);
-        void    removeEmptyChan(const std::string& name);
+		bool isValideNickname(std::string nickname);
+		bool isNickInUse(std::string nickname);
 
-        void disconnectClient(int fd, std::string reason);
+		void	 createChannel(const std::string& name, Client* creator);
+		void	 removeEmptyChan(const std::string& name);
 
-        private:
+		void disconnectClient(int fd, std::string reason);
 
-        int _port;
-        int _serverFd;
-        std::string _password;
-        
-        std::vector<struct pollfd> _pollFds;
-        std::map<int, Client*> _clients;
-        std::map<std::string, Channel*> _channels;
-        CommandHandler _cmdHandler;
-    
-        void createSocket();
-        void setSocket();
-        void bindSocket();
-        void addPollFds(int fd);
-        void setPollEvents();
+		private:
 
-        void acceptNewClient();
-        int receiveFromClient(int fd, Client *client);
-        int sendToClient(int fd, Client *client);   
-        bool isConnectedClient(int fd);
+		int _port;
+		int _serverFd;
+		std::string _password;
 
-        void closeClientsMap();
-        void closeChannelsMap();
-        void closeFds();
+		std::vector<struct pollfd> _pollFds;
+		std::map<int, Client*> _clients;
+		std::map<std::string, Channel*> _channels;
+		CommandHandler _cmdHandler;
+		
+		void createSocket();
+		void setSocket();
+		void bindSocket();
+		void addPollFds(int fd);
+		void setPollEvents();
 
-                
+		void acceptNewClient();
+		int receiveFromClient(int fd, Client *client);
+		int sendToClient(int fd, Client *client);	
+		bool isConnectedClient(int fd);
+
+		void closeClientsMap();
+		void closeChannelsMap();
+		void closeFds(); 
 };
 
 #endif
