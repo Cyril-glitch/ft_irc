@@ -6,7 +6,7 @@
 /*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 12:22:14 by gbenaroc          #+#    #+#             */
-/*   Updated: 2026/12/02 11:26:02 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/02 17:30:11 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -139,19 +139,6 @@ size_t Channel::getClientCount() const
 }
 
 std::string Channel::getNamesList() const
-/*{
-	client_const_iterator it = _members.begin();
-	std::string list = it->second->get_nickname() + ' ';
-	
-	for (size_t i = 1; i < _count ; i++)
-	{
-		it++;
-		list += it->second->get_nickname();
-		if (i < _count - 1)
-			list += '\n';
-	}
-	return list;
-	std::string Channel::getNamesList() const*/
 {
 	std::string list;
 	client_const_iterator it = _members.begin();

@@ -6,7 +6,7 @@
 /*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/26 13:18:25 by gbenaroc          #+#    #+#             */
-/*   Updated: 2026/12/03 11:22:51 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/02 18:25:29 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -81,6 +81,8 @@ void CommandHandler::execute(Server& server, Client& client, const std::string &
 		handleUser(server, client, msg);
 	else if (msg.command == "JOIN")
 		handleJoin(server, client, msg);
+	else if (msg.command == "PART")
+		handlePart(server, client, msg);
 	else if (msg.command == "PRIVMSG")
 		handlePrivmsg(server, client, msg);
 	else if (msg.command == "KICK")
@@ -223,7 +225,7 @@ void CommandHandler::handleJoin(Server& server, Client& client, const t_msg &msg
 		/*vérifier la key*/
 		if(!channel->getKey().empty() && channel->getKey() != key)
 		{
-			sendError(client, "475", channelName + " :Cannot join channel (+k)"); 
+        sendError(client, "475", channelName + " :Cannot join channel (+k)"); 
 			return;
 		}
 		/*vérifier la limite users*/
@@ -292,7 +294,7 @@ void CommandHandler::handlePart(Server& server, Client& client, const t_msg &msg
 		channel->broadcast(":" + client.get_nickname() + " PART " + channelName + "\r\n");
 	
 	/*Retrait membre et, le cas echeant le channel*/
-	channel->removeMember(client.get_fd());
+	channel->removeUser(client.get_fd());
 	server.removeEmptyChan(channelName);
 }
 
@@ -434,7 +436,7 @@ void CommandHandler::handleKick(Server& server, Client& client, const t_msg &msg
 		channel->broadcast(":" + client.get_nickname() + " KICK " + channelName + " " + targetName + "\r\n");
 	
 	/*Retrait membre et, le cas echeant le channel*/
-	channel->removeMember(target->get_fd());
+	channel->removeUser(target->get_fd());
 	server.removeEmptyChan(channelName);
 }
 
@@ -533,7 +535,7 @@ void CommandHandler::handleTopic(Server& server, Client& client, const t_msg &ms
 		sendError(client, "442", channelName + " :You're not on that channel");
 		return;
 	}
-	if(newTopic == "")
+	if(newTopic == "" && (msg.params.find(":") == std::string::npos))
 	{
 		if (channel->getTopic().empty())
 			client.addToSendBuffer(":ircserv 331 " + client.get_nickname() + " " + channelName + " :No topic is set\r\n");
