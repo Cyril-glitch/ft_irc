@@ -6,7 +6,7 @@
 /*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/24 19:31:15 by gbenaroc          #+#    #+#             */
-/*   Updated: 2026/11/24 19:33:00 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/02 12:26:12 by gbenaroc         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -124,7 +124,10 @@ std::string Client::getNextCommand()
 	//size_t pos = _input_buf.find("\r\n");
 	size_t pos = _input_buf.find_first_of('\n');
 	std::string cmd = _input_buf.substr(0, pos);
-	_input_buf.erase(0, pos + 2);
+	//_input_buf.erase(0, pos + 2);
+	_input_buf.erase(0, pos + 1);
+	if (!cmd.empty() && cmd[cmd.size() - 1] == '\r')
+        cmd.erase(cmd.size() - 1);
 	return cmd;	
 }
 

@@ -6,7 +6,7 @@
 /*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 17:02:59 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/11/24 19:32:38 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/02 11:17:37 by gbenaroc         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,33 +17,33 @@
 
 class Client
 {
-    public:
+	public:
 
-        Client();
-        Client(int fd, const std::string &ip);
-        Client(const Client &src);
-        ~Client();
+		Client();
+		Client(int fd, const std::string &ip);
+		Client(const Client &src);
+		~Client();
 
-        Client& operator=(const Client &rhs);
+		Client& operator=(const Client &rhs);
 
-        int get_fd() const;
-        std::string get_ip() const;
+		int get_fd() const;
+		std::string get_ip() const;
 
-        std::string get_nickname() const;
-        std::string get_username() const;
-        std::string get_password() const;
+		std::string get_nickname() const;
+		std::string get_username() const;
+		std::string get_password() const;
 
 		void set_nickname(const std::string &nickname);
 		void set_username(const std::string &username);
 		void set_realname(const std::string &realname);
 		void set_password(const std::string &password);
 
-        bool isRegistered() const;
+		bool isRegistered() const;
 		void setPassValid(bool valid);
 		
 		/*Tampon d'entree*/
 		void buf_append(const std::string &data);
-        bool buf_complete(void) const;
+		bool buf_complete(void) const;
 		std::string getNextCommand();
 
 		/*Tampon de sortie*/
@@ -51,21 +51,21 @@ class Client
 		std::string &getSendBuffer();
 		void clearSentBytes(size_t n);
 
-    private:
+	private:
 
-        int _fd;
-        std::string _ip;
+		int _fd;
+		std::string _ip;
 
-        std::string _nickname;
-        std::string _username;
-        std::string _realname;
-        std::string _password;
-        bool _hasPass;
+		std::string _nickname;
+		std::string _username;
+		std::string _realname;
+		std::string _password;
+		bool _hasPass;
 		bool _hasNick;
 		bool _hasUser;
-        
-        std::string _input_buf;
-        std::string _output_buf;
+		
+		std::string _input_buf;
+		std::string _output_buf;
 };
 
 #endif
