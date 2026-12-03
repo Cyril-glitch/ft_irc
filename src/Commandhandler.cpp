@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Commandhandler.cpp                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
+/*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/26 13:18:25 by gbenaroc          #+#    #+#             */
-/*   Updated: 2026/12/02 18:25:29 by cycolonn         ###   ########.fr       */
+/*   Updated: 2026/12/03 18:12:33 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,7 +41,7 @@ static void sendError(Client &client, const std::string &code, const std::string
 	std::string nick = client.get_nickname();
 	if (nick.empty())
 		nick = "*";
-	client.addToSendBuffer(":ircserv " + code + " " + nick + " " + msg + "\r\n");
+	client.addToReceptionBuffer(":ircserv " + code + " " + nick + " " + msg + "\r\n");
 }
 
 t_msg CommandHandler::parse(const std::string &input)
@@ -103,7 +103,7 @@ void CommandHandler::execute(Server& server, Client& client, const std::string &
 	else
 		sendError(client, "421", msg.command + " :Unknown command");
 	if (!wasRegistered && client.isRegistered())
-		client.addToSendBuffer(":ircserv 001 " + client.get_nickname() + " :Welcome to the IRC Network\r\n");
+		client.addToReceptionBuffer(":ircserv 001 " + client.get_nickname() + " :Welcome to the IRC Network\r\n");
 }
 
 void CommandHandler::handlePass(Server& server, Client& client, const t_msg &msg)
@@ -149,7 +149,7 @@ void CommandHandler::handleNick(Server& server, Client& client, const t_msg &msg
 	{
 		std::string oldNick = client.get_nickname();
 		client.set_nickname(msg.params);
-		client.addToSendBuffer(":" + oldNick + " NICK " + msg.params + "\r\n");
+		client.addToReceptionBuffer(":" + oldNick + " NICK " + msg.params + "\r\n");
 	}
 	else
 		client.set_nickname(msg.params);
@@ -239,13 +239,13 @@ void CommandHandler::handleJoin(Server& server, Client& client, const t_msg &msg
 	/*récupérer le topic*/
 	channel->broadcast(":" + client.get_nickname() + " JOIN " + channelName + "\r\n");
 	if (channel->getTopic().empty())
-		client.addToSendBuffer(":ircserv 331 " + client.get_nickname() + " " + channelName + " :No topic is set\r\n");
+		client.addToReceptionBuffer(":ircserv 331 " + client.get_nickname() + " " + channelName + " :No topic is set\r\n");
 	else
-		client.addToSendBuffer(":ircserv 332 " + client.get_nickname() + " " + channelName + " :" + channel->getTopic() + "\r\n");
+		client.addToReceptionBuffer(":ircserv 332 " + client.get_nickname() + " " + channelName + " :" + channel->getTopic() + "\r\n");
 
 	/*récupérer la liste des membres (pour envoyer NAMES)*/
-	client.addToSendBuffer(":ircserv 353 " + client.get_nickname() + " = " + channelName + " :" + channel->getNamesList() + "\r\n");
-	client.addToSendBuffer(":ircserv 366 " + client.get_nickname() + " " + channelName + " :End of /NAMES list\r\n");
+	client.addToReceptionBuffer(":ircserv 353 " + client.get_nickname() + " = " + channelName + " :" + channel->getNamesList() + "\r\n");
+	client.addToReceptionBuffer(":ircserv 366 " + client.get_nickname() + " " + channelName + " :End of /NAMES list\r\n");
 }
 
 void CommandHandler::handlePart(Server& server, Client& client, const t_msg &msg)
@@ -353,7 +353,7 @@ void CommandHandler::handlePrivmsg(Server& server, Client& client, const t_msg &
 			sendError(client, "401", targetName + " :No such nick");
 			return;
 		}
-		target->addToSendBuffer(":" + client.get_nickname() + " PRIVMSG " + targetName + " " + message + "\r\n");
+		target->addToReceptionBuffer(":" + client.get_nickname() + " PRIVMSG " + targetName + " " + message + "\r\n");
 	}
 }
 
@@ -495,8 +495,8 @@ void CommandHandler::handleInvite(Server& server, Client& client, const t_msg &m
 	
 	/*Message de INVITE*/
 	channel->addInvited(target->get_fd(), target);
-	client.addToSendBuffer(":ircserv 341 " + client.get_nickname() + " " + targetName + " " + channelName + "\r\n");
-	target->addToSendBuffer(":" + client.get_nickname() + " INVITE " + targetName + " " + channelName + "\r\n");
+	client.addToReceptionBuffer(":ircserv 341 " + client.get_nickname() + " " + targetName + " " + channelName + "\r\n");
+	target->addToReceptionBuffer(":" + client.get_nickname() + " INVITE " + targetName + " " + channelName + "\r\n");
 }
 
 void CommandHandler::handleTopic(Server& server, Client& client, const t_msg &msg)
@@ -535,12 +535,12 @@ void CommandHandler::handleTopic(Server& server, Client& client, const t_msg &ms
 		sendError(client, "442", channelName + " :You're not on that channel");
 		return;
 	}
-	if(newTopic == "" && (msg.params.find(":") == std::string::npos))
+	if(msg.params.find(":") == std::string::npos)
 	{
 		if (channel->getTopic().empty())
-			client.addToSendBuffer(":ircserv 331 " + client.get_nickname() + " " + channelName + " :No topic is set\r\n");
+			client.addToReceptionBuffer(":ircserv 331 " + client.get_nickname() + " " + channelName + " :No topic is set\r\n");
 		else
-			client.addToSendBuffer(":ircserv 332 " + client.get_nickname() + " " + channelName + " :" + channel->getTopic() + "\r\n");
+			client.addToReceptionBuffer(":ircserv 332 " + client.get_nickname() + " " + channelName + " :" + channel->getTopic() + "\r\n");
 		return;
 	}
 	
@@ -589,7 +589,7 @@ void CommandHandler::handleMode(Server& server, Client& client, const t_msg &msg
 	/*Mode?*/
 	if (spaceOne == std::string::npos)
 	{
-		client.addToSendBuffer(":ircserv 324 " + client.get_nickname() + " " + channelName + " " + channel->getModeString() + "\r\n");
+		client.addToReceptionBuffer(":ircserv 324 " + client.get_nickname() + " " + channelName + " " + channel->getModeString() + "\r\n");
 		return;
 	}
 	std::string mode;
@@ -738,7 +738,7 @@ void CommandHandler::handlePing(Server& server, Client& client, const t_msg &msg
 		sendError(client, "461", "PING :Not enough parameters");
 		return;
 	}
-	client.addToSendBuffer(":ircserv PONG " + msg.params + "\r\n");	
+	client.addToReceptionBuffer(":ircserv PONG " + msg.params + "\r\n");	
 }
 
 void CommandHandler::handleQuit(Server& server, Client& client, const t_msg &msg)

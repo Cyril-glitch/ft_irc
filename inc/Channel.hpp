@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Channel.hpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
+/*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 17:02:59 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/12/02 11:17:16 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/03 15:43:44 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,8 +44,7 @@ class Channel
 		void addOperator(int fd, Client *client);
 		void removeOperator(int fd);
 
-
-		/*void removeUser(int fd);*/
+		void removeUser(int fd);
 
 		/*Getters*/
 		std::string getName() const;

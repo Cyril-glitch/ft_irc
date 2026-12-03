@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Channel.cpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
+/*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 12:22:14 by gbenaroc          #+#    #+#             */
-/*   Updated: 2026/12/02 17:30:11 by cycolonn         ###   ########.fr       */
+/*   Updated: 2026/12/03 18:11:06 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -94,12 +94,12 @@ void Channel::removeOperator(int fd)
 	_operators.erase(fd);
 }
 
-/*void Channel::removeUser(int fd)
+void Channel::removeUser(int fd)
 {
 	if (isMember(fd)) removeMember(fd);
 	if (isInvited(fd)) removeInvited(fd);
 	if (isOperator(fd)) removeOperator(fd);
-}*/
+}
 
 //Getters
 std::string Channel::getName() const
@@ -203,7 +203,7 @@ void Channel::broadcast(const std::string &message, int excludeFd)
 	while (it != _members.end())
 	{
 		if (it->first != excludeFd)
-			it->second->addToSendBuffer(message);
+			it->second->addToReceptionBuffer(message);
 		it++;
 	}
 }

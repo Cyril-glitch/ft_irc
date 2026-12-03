@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
+/*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 16:09:50 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/12/02 13:28:04 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/03 18:15:21 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,7 +28,6 @@ Server::Server(const Server &src)
 	(void)src;
 }
 
-/*
 void Server::closeClientsMap()
 {
 	client_iterator it = _clients.begin();
@@ -37,6 +36,7 @@ void Server::closeClientsMap()
 	{
 		close(it->first);
 		delete(it->second);
+		it++;
 	}
 	_clients.clear();
 }
@@ -46,7 +46,10 @@ void Server::closeChannelsMap()
 	channel_iterator it = _channels.begin();
 
 	while (it != _channels.end())
+	{
 		delete (it->second);
+		it++;
+	}
 	_channels.clear();
 }
 
@@ -59,15 +62,12 @@ void Server::closeFds()
 	}
 	_pollFds.clear();
 }
-*/
 
 Server::~Server()
 {
-	/*
 	closeClientsMap();
 	closeChannelsMap();
 	closeFds();
-	*/
 }
 
 Server& Server::operator=(const Server &rhs)
@@ -147,7 +147,7 @@ void Server::setPollEvents()
 	for (size_t i = 1; i < _pollFds.size(); ++i)
 	{
 		int fd = _pollFds[i].fd;
-		if (_clients.count(fd) && !_clients[fd]->getSendBuffer().empty())
+		if (_clients.count(fd) && !_clients[fd]->getReceivedFromServer().empty())
 			_pollFds[i].events |= POLLOUT;
 		else
 			_pollFds[i].events &= ~POLLOUT;
@@ -168,15 +168,7 @@ void Server::run()
 
 	/*Reception ou envoie des donnees*/
 	for (size_t i = 1; i < _pollFds.size(); i++)
-	{ 
-		/*if (_pollFds[i].revents & POLLIN)
-		{
-			if (receiveFromClient(_pollFds[i].fd, _clients[_pollFds[i].fd]) == -1)
-			{
-				disconnectClient(_pollFds[i].fd, "error: recv()."), --i;
-				continue;
-			}
-		}*/
+	{ 	
 		if (_pollFds[i].revents & POLLIN)
 		{
 			int ret = receiveFromClient(_pollFds[i].fd, _clients[_pollFds[i].fd]);
@@ -232,7 +224,7 @@ int Server::receiveFromClient(int fd, Client *client)
 	errno = 0;
 	std::memset(&buf, 0, sizeof(buf));
 	
-	/*recurpere la taille du message recu*/
+	/*recupere la taille du message recu*/
 	ssize_t bytesRead = recv(fd, buf, sizeof(buf) -1, 0);
 
 	/*Check les deconnection ou les erreur de reseau*/
@@ -258,7 +250,7 @@ int Server::sendToClient(int fd,Client *client)
 	if (!isConnectedClient(fd)) return 0;
 
 	/*recuper le buffer de sorti du client*/
-	std::string out = client->getSendBuffer();
+	std::string out = client->getReceivedFromServer();
 	
 	if (out.empty()) return 0;
 

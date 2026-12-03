@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Client.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
+/*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 17:02:59 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/12/02 11:17:37 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/03 18:13:16 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,8 +47,8 @@ class Client
 		std::string getNextCommand();
 
 		/*Tampon de sortie*/
-		void addToSendBuffer(const std::string &msg);
-		std::string &getSendBuffer();
+		void addToReceptionBuffer(const std::string &msg);
+		std::string &getReceivedFromServer();
 		void clearSentBytes(size_t n);
 
 	private:
@@ -64,8 +64,8 @@ class Client
 		bool _hasNick;
 		bool _hasUser;
 		
-		std::string _input_buf;
-		std::string _output_buf;
+		std::string _sendToServer;
+		std::string _receivedFromServer;
 };
 
 #endif
