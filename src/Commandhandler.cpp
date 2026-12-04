@@ -6,7 +6,7 @@
 /*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/26 13:18:25 by gbenaroc          #+#    #+#             */
-/*   Updated: 2026/12/04 17:43:53 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/04 17:51:45 by gbenaroc         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -630,23 +630,9 @@ void CommandHandler::handleMode(Server& server, Client& client, const t_msg &msg
 		channel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + "\r\n");
 	}
 	else if (mode == "+k")
-	{
-		if (param.empty())
-		{
-			sendError(client, "461", "MODE :Not enough parameters");
-			return;
-		}
-		else
-		{
-			channel->setKey(param);
-			channel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + " " + param + "\r\n");
-		}
-	}
+		modeKey(client, channel, true, param);
 	else if (mode == "-k")
-	{
-		channel->setKey("");
-		channel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + "\r\n");
-	}
+		modeKey(client, channel, false, param);
 	else if (mode == "+l")
 	{
 		if (param.empty())
@@ -724,6 +710,25 @@ void CommandHandler::handleMode(Server& server, Client& client, const t_msg &msg
 	}
 	else
 		sendError(client, "472", mode + " :is unknown mode char");
+}
+
+void CommandHandler::modeKey(Client& client, Channel* channel, bool adding, const std::string &param)
+{
+	if (adding)
+	{
+		if (param.empty())
+		{
+			sendError(client, "461", "MODE :Not enough parameters");
+			return;
+		}
+		channel->setKey(param);
+		channel->broadcast(":" + client.get_nickname() + " MODE " + channel->getName() + " +k " + param + "\r\n");
+	}
+	else
+	{
+		channel->setKey("");
+		channel->broadcast(":" + client.get_nickname() + " MODE " + channel->getName() + " -k\r\n");
+	}
 }
 
 void CommandHandler::handlePing(Server& server, Client& client, const t_msg &msg)

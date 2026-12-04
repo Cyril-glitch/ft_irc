@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   CommandHandler.hpp                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
+/*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 17:02:59 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/12/01 16:40:23 by cycolonn         ###   ########.fr       */
+/*   Updated: 2026/12/04 17:50:17 by gbenaroc         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,7 @@
 #include <map>
 
 class Server;
+class Channel;
 
 struct t_msg
 		{
@@ -59,6 +60,7 @@ class CommandHandler
 		void handleMode(Server& server, Client& client, const t_msg &msg);
 		void handleQuit(Server& server, Client& client, const t_msg &msg);
 		void handlePing(Server& server, Client& client, const t_msg &msg);
+		void modeKey(Client& client, Channel* channel, bool adding, const std::string &param);
 };
 
 #endif
