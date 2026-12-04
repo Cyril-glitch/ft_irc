@@ -6,7 +6,7 @@
 /*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/26 13:18:25 by gbenaroc          #+#    #+#             */
-/*   Updated: 2026/12/04 18:02:19 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/04 18:08:44 by gbenaroc         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -610,25 +610,13 @@ void CommandHandler::handleMode(Server& server, Client& client, const t_msg &msg
 
 	/*handle mode*/
 	if (mode == "+i")
-	{
-		channel->setInviteOnly(1);
-		channel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + "\r\n");
-	}
+		modeInvite(client, channel, true);
 	else if (mode == "-i")
-	{
-		channel->setInviteOnly(0);
-		channel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + "\r\n");
-	}
+		modeInvite(client, channel, false);
 	else if (mode == "+t")
-	{
-		channel->setTopicRestricted(1);
-		channel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + "\r\n");
-	}
+		modeTopic(client, channel, true);
 	else if (mode == "-t")
-	{
-		channel->setTopicRestricted(0);
-		channel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + "\r\n");
-	}
+		modeTopic(client, channel, false);
 	else if (mode == "+k")
 		modeKey(client, channel, true, param);
 	else if (mode == "-k")
@@ -637,7 +625,7 @@ void CommandHandler::handleMode(Server& server, Client& client, const t_msg &msg
 		modeLimit(client, channel, true, param);
 	else if (mode == "-l")
 		modeLimit(client, channel, false, param);
-		else if (mode == "+o")
+	else if (mode == "+o")
 		modeOperator(server, client, channel, true, param);
 	else if (mode == "-o")
 		modeOperator(server, client, channel, false, param);
@@ -707,6 +695,18 @@ void CommandHandler::modeOperator(Server& server, Client& client, Channel* chann
 	else
 		channel->removeOperator(target->get_fd());
 	channel->broadcast(":" + client.get_nickname() + " MODE " + channel->getName() + (adding ? " +o " : " -o ") + param + "\r\n");
+}
+
+void CommandHandler::modeInvite(Client& client, Channel* channel, bool adding)
+{
+	channel->setInviteOnly(adding);
+	channel->broadcast(":" + client.get_nickname() + " MODE " + channel->getName() + (adding ? " +i" : " -i") + "\r\n");
+}
+
+void CommandHandler::modeTopic(Client& client, Channel* channel, bool adding)
+{
+	channel->setTopicRestricted(adding);
+	channel->broadcast(":" + client.get_nickname() + " MODE " + channel->getName() + (adding ? " +t" : " -t") + "\r\n");
 }
 
 void CommandHandler::handlePing(Server& server, Client& client, const t_msg &msg)
