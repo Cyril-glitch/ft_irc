@@ -6,7 +6,7 @@
 /*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/26 13:18:25 by gbenaroc          #+#    #+#             */
-/*   Updated: 2026/12/04 18:08:44 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/04 18:18:17 by gbenaroc         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,6 +53,30 @@ static void sendError(Client &client, const std::string &code, const std::string
 	if (nick.empty())
 		nick = "*";
 	client.addToReceptionBuffer(":ircserv " + code + " " + nick + " " + msg + "\r\n");
+}
+
+static Channel* getMemberChannel(Server &server, Client &client, const std::string &channelName)
+{
+	Channel* channel = server.getChannel(channelName);
+	if (!channel)
+	{
+		sendError(client, "403", channelName + " :No such channel");
+		return NULL;
+	}
+	if (!channel->isMember(client.get_fd()))
+	{
+		sendError(client, "442", channelName + " :You're not on that channel");
+		return NULL;
+	}
+	return channel;
+}
+
+static bool checkOperator(Client &client, Channel *channel)
+{
+	if (channel->isOperator(client.get_fd()))
+		return true;
+	sendError(client, "482", channel->getName() + " :You're not channel operator");
+	return false;
 }
 
 t_msg CommandHandler::parse(const std::string &input)
@@ -392,26 +416,10 @@ void CommandHandler::handleKick(Server& server, Client& client, const t_msg &msg
 	else
 		targetName = restOne;
 
-	Channel* channel = server.getChannel(channelName);
-	
-	/*Si channel n'existe pas, message d'erreur*/
-	if (!channel)
-	{
-		sendError(client, "403", channelName + " :No such channel");
+	Channel* channel = getMemberChannel(server, client, channelName);
+	if (!channel || !checkOperator(client, channel))
 		return;
-	}
-	/*Si client pas membre, message d'erreur*/
-	if (!channel->isMember(client.get_fd()))
-	{
-		sendError(client, "442", channelName + " :You're not on that channel");
-		return;
-	}
-	/*Si client membre mais pas operateur, message d'erreur*/
-	if (!channel->isOperator(client.get_fd()))
-	{
-		sendError(client, "482", channelName + " :You're not channel operator");
-		return;
-	}
+
 	/*Si cible n est pas membre, message d'erreur*/
 	Client* target = server.getClientByNickName(targetName);
 	if(!target)
@@ -457,26 +465,10 @@ void CommandHandler::handleInvite(Server& server, Client& client, const t_msg &m
 	targetName = msg.params.substr(0, space);
 	channelName = msg.params.substr(space + 1);
 	
-	Channel* channel = server.getChannel(channelName);
-	
-	/*Si channel n'existe pas, message d'erreur*/
-	if (!channel)
-	{
-		sendError(client, "403", channelName + " :No such channel");
+	Channel* channel = getMemberChannel(server, client, channelName);
+	if (!channel || !checkOperator(client, channel))
 		return;
-	}
-	/*Si client pas membre, message d'erreur*/
-	if (!channel->isMember(client.get_fd()))
-	{
-		sendError(client, "442", channelName + " :You're not on that channel");
-		return;
-	}
-	/*Si client membre mais pas operateur, message d'erreur*/
-	if (!channel->isOperator(client.get_fd()))
-	{
-		sendError(client, "482", channelName + " :You're not channel operator");
-		return;
-	}
+		
 	Client* target = server.getClientByNickName(targetName);
 	if(!target)
 	{
