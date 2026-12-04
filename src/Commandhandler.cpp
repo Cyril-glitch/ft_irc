@@ -6,7 +6,7 @@
 /*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/26 13:18:25 by gbenaroc          #+#    #+#             */
-/*   Updated: 2026/12/04 17:51:45 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/04 17:56:50 by gbenaroc         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -634,32 +634,9 @@ void CommandHandler::handleMode(Server& server, Client& client, const t_msg &msg
 	else if (mode == "-k")
 		modeKey(client, channel, false, param);
 	else if (mode == "+l")
-	{
-		if (param.empty())
-		{
-			sendError(client, "461", "MODE :Not enough parameters");
-			return;
-		}
-		else
-		{
-			int limit = atoi(param.c_str());
-			if(limit > 0)
-			{
-				channel->setUserLimit(limit);
-				channel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + " " + param + "\r\n");
-			}
-			else
-			{
-				sendError(client, "461", "MODE :Not enough parameters");
-				return;
-			}
-		}
-	}
+		modeLimit(client, channel, true, param);
 	else if (mode == "-l")
-	{
-		channel->setUserLimit(0);
-		channel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + "\r\n");
-	}
+		modeLimit(client, channel, false, param);
 	else if (mode == "+o")
 	{
 		if (param.empty())
@@ -728,6 +705,26 @@ void CommandHandler::modeKey(Client& client, Channel* channel, bool adding, cons
 	{
 		channel->setKey("");
 		channel->broadcast(":" + client.get_nickname() + " MODE " + channel->getName() + " -k\r\n");
+	}
+}
+
+void CommandHandler::modeLimit(Client& client, Channel* channel, bool adding, const std::string &param)
+{
+	if (adding)
+	{
+		int limit = atoi(param.c_str());
+		if (param.empty() || limit <= 0)
+		{
+			sendError(client, "461", "MODE :Not enough parameters");
+			return;
+		}
+		channel->setUserLimit(limit);
+		channel->broadcast(":" + client.get_nickname() + " MODE " + channel->getName() + " +l " + param + "\r\n");
+	}
+	else
+	{
+		channel->setUserLimit(0);
+		channel->broadcast(":" + client.get_nickname() + " MODE " + channel->getName() + " -l\r\n");
 	}
 }
 
