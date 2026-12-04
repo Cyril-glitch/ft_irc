@@ -25,7 +25,7 @@ $(OBJ_DIR)/%.o : %.cpp
 	@mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-.PHONY: all clean fclean re it val
+.PHONY: all clean fclean re it
 
 it : all
 	./ircserv 6667 test 
@@ -34,7 +34,6 @@ clean :
 	rm -rf $(OBJ_DIR)
 
 fclean : clean
-	rm -rf $(BIN_DIR)
 	rm -rf $(NAME)
 
 re: fclean all
