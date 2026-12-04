@@ -222,7 +222,6 @@ int Server::receiveFromClient(int fd, Client *client)
 	if (!isConnectedClient(fd)) return 0;
 
 	char buf[1024];
-	errno = 0;
 	std::memset(&buf, 0, sizeof(buf));
 	
 	/*recupere la taille du message recu*/
@@ -409,6 +408,7 @@ void Server::removeFromChannels(int fd, Client *client, const std::string &reaso
 	channel_iterator it = _channels.begin();
     while (it != _channels.end())
     {
+		it->second->removeInvited(fd); //gab 0412
         if (it->second->isMember(fd))
 		{
 			it->second->broadcast(":" + client->get_nickname() + " QUIT :" + reason + "\r\n", fd);

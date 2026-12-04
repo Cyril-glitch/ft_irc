@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
+/*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 17:02:59 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/12/03 21:01:12 by cycolonn         ###   ########.fr       */
+/*   Updated: 2026/12/04 19:06:03 by gbenaroc         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,9 +33,6 @@
 #include <unistd.h>
 #include <iostream>
 
-
-#include <errno.h>
-
 class Server
 {
 	public:
@@ -50,9 +47,9 @@ class Server
 		void init();
 		void run();
 
-		typedef typename std::map<int, Client*>::iterator client_iterator;
-		typedef typename std::vector<struct pollfd>::iterator pollfd_iterator;
-		typedef typename std::map<std::string, Channel*>::iterator channel_iterator;
+		typedef std::map<int, Client*>::iterator client_iterator;
+		typedef std::vector<struct pollfd>::iterator pollfd_iterator;
+		typedef std::map<std::string, Channel*>::iterator channel_iterator;
  
 		std::string getPassword() const;
 		Client* getClientByFd(int fd);

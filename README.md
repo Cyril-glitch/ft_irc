@@ -1,4 +1,4 @@
-*This project has been created as part of the 42 curriculum by cycolonn and gbenaroc.*
+*This project has been created as part of the 42 curriculum by cycolonn, gbenaroc.*
 
 <div align="center">
 
@@ -192,6 +192,8 @@ KICK #general bob :bye       eject bob
 - **One `poll()` loop.** The listening socket and every client socket are stored in a `std::vector<struct pollfd>`. `POLLOUT` is watched for a client only when it has data waiting to be sent.
 - **One input buffer per client.** Data received with `recv()` is appended to the client's buffer. Each complete line is extracted and executed, so a command split into several packets is handled correctly.
 - **One output buffer per client.** Replies are queued and sent when the socket is ready. Only the bytes actually sent are removed from the buffer, so a slow client never blocks the others.
+- **Command table.** `CommandHandler` stores each command name in a `std::map` that points to the member function handling it. `execute()` looks the command up in this table instead of using a long chain of `if`. `QUIT` is handled separately, because it deletes the client.
+- **Shared checks and named error codes.** Two small helpers check that a channel exists, that the client is a member, and that the client is an operator. Error numbers are named constants in `Replies.hpp` (for example `ERR_NOSUCHCHANNEL`).
 - **No decision based on `errno`** after `recv()` or `send()`: a result less than or equal to zero disconnects the client.
 - **Clean disconnection.** When a client leaves (`QUIT`, network error), it is removed from every channel and from every invitation list, the other members are informed, and empty channels are deleted.
 
@@ -202,7 +204,7 @@ KICK #general bob :bye       eject bob
 | `Server` | Sockets, the `poll()` loop, clients and channels storage |
 | `Client` | Connection and registration state, input and output buffers |
 | `Channel` | Members, operators, invited users, topic and modes |
-| `CommandHandler` | Parses each line and calls the matching command |
+| `CommandHandler` | Parses each line, looks the command up in its command table and calls the matching function |
 
 ---
 
@@ -216,6 +218,7 @@ KICK #general bob :bye       eject bob
 │   ├── Channel.hpp
 │   ├── Client.hpp
 │   ├── CommandHandler.hpp
+│   ├── Replies.hpp
 │   ├── Server.hpp
 │   ├── colors.hpp
 │   └── mainUtils.hpp
