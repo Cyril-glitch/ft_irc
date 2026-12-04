@@ -6,7 +6,7 @@
 /*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/26 13:18:25 by gbenaroc          #+#    #+#             */
-/*   Updated: 2026/12/04 18:18:17 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/04 18:27:58 by gbenaroc         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -293,20 +293,10 @@ void CommandHandler::handlePart(Server& server, Client& client, const t_msg &msg
 	else
 		channelName = msg.params;
 	
-	Channel* channel = server.getChannel(channelName);
-	
-	/*Si channel n'existe pas, message d'erreur*/
+	Channel* channel = getMemberChannel(server, client, channelName);
 	if (!channel)
-	{
-		sendError(client, "403", channelName + " :No such channel");
 		return;
-	}
-	/*Si client pas membre , message d'erreur*/
-	if (!channel->isMember(client.get_fd()))
-	{
-		sendError(client, "442", channelName + " :You're not on that channel");
-		return;
-	}
+		
 	/*Presence d un message dans la commande PART?*/
 	if (!message.empty())
 		channel->broadcast(":" + client.get_nickname() + " PART " + channelName + " " + message + "\r\n");
@@ -346,21 +336,9 @@ void CommandHandler::handlePrivmsg(Server& server, Client& client, const t_msg &
 	/*destinataire channel*/
 	if (targetName[0] == '#')
 	{	
-		Channel* channel = server.getChannel(targetName);
-		
-		/*Si channel n'existe pas, message d'erreur*/
+		Channel* channel = getMemberChannel(server, client, targetName);
 		if (!channel)
-		{
-			sendError(client, "403", targetName + " :No such channel");
 			return;
-		}
-
-		/*Si client pas membre, message d'erreur*/
-		if (!channel->isMember(client.get_fd()))
-		{
-			sendError(client, "442", targetName + " :You're not on that channel");
-			return;
-		}
 		//Envoi du message au channel hors emetreur
 		channel->broadcast(":" + client.get_nickname() + " PRIVMSG " + targetName + " " + message + "\r\n", client.get_fd());
 	}
@@ -510,19 +488,10 @@ void CommandHandler::handleTopic(Server& server, Client& client, const t_msg &ms
 	if (!newTopic.empty() && newTopic[0] == ':')
 		newTopic = newTopic.substr(1);
 	
-	/*Si channel n'existe pas, message d'erreur*/
-	Channel* channel = server.getChannel(channelName);
+	Channel* channel = getMemberChannel(server, client, channelName);
 	if (!channel)
-	{
-		sendError(client, "403", channelName + " :No such channel");
 		return;
-	}
-	/*Si client pas membre, message d'erreur*/
-	if (!channel->isMember(client.get_fd()))
-	{
-		sendError(client, "442", channelName + " :You're not on that channel");
-		return;
-	}
+		
 	if (space == std::string::npos || space + 1 == msg.params.size())
 	{
 		if (channel->getTopic().empty())
@@ -532,11 +501,9 @@ void CommandHandler::handleTopic(Server& server, Client& client, const t_msg &ms
 		return;
 	}
 	
-	if(channel->isTopicRestricted() && !channel->isOperator(client.get_fd()))
-	{
-		sendError(client, "482", channelName + " :You're not channel operator");
+	if (channel->isTopicRestricted() && !checkOperator(client, channel))
 		return;
-	}
+	
 	channel->setTopic(newTopic);
 	/*Message de TOPIC*/
 	channel->broadcast(":" + client.get_nickname() + " TOPIC " + channelName + " :" + newTopic + "\r\n");
@@ -562,17 +529,9 @@ void CommandHandler::handleMode(Server& server, Client& client, const t_msg &msg
 	else
 		channelName = msg.params;
 
-	Channel* channel = server.getChannel(channelName);
+	Channel* channel = getMemberChannel(server, client, channelName);
 	if (!channel)
-	{
-		sendError(client, "403", channelName + " :No such channel");
 		return;
-	}
-	if (!channel->isMember(client.get_fd()))
-	{
-		sendError(client, "442", channelName + " :You're not on that channel");
-		return;
-	}
 	
 	/*Mode?*/
 	if (spaceOne == std::string::npos)
@@ -594,11 +553,8 @@ void CommandHandler::handleMode(Server& server, Client& client, const t_msg &msg
 	else
 		mode = restOne;
 
-	if (!channel->isOperator(client.get_fd()))
-	{
-		sendError(client, "482", channelName + " :You're not channel operator");
+	if (!checkOperator(client, channel))
 		return;
-	}
 
 	/*handle mode*/
 	if (mode == "+i")
