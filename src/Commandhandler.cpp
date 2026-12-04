@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Commandhandler.cpp                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
+/*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/26 13:18:25 by gbenaroc          #+#    #+#             */
-/*   Updated: 2026/12/03 19:51:06 by cycolonn         ###   ########.fr       */
+/*   Updated: 2026/12/04 17:43:53 by gbenaroc         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,17 @@
 
 CommandHandler::CommandHandler()
 {
+	_cmds["PASS"] = &CommandHandler::handlePass;
+	_cmds["NICK"] = &CommandHandler::handleNick;
+	_cmds["USER"] = &CommandHandler::handleUser;
+	_cmds["JOIN"] = &CommandHandler::handleJoin;
+	_cmds["PART"] = &CommandHandler::handlePart;
+	_cmds["PRIVMSG"] = &CommandHandler::handlePrivmsg;
+	_cmds["KICK"] = &CommandHandler::handleKick;
+	_cmds["INVITE"] = &CommandHandler::handleInvite;
+	_cmds["TOPIC"] = &CommandHandler::handleTopic;
+	_cmds["MODE"] = &CommandHandler::handleMode;
+	_cmds["PING"] = &CommandHandler::handlePing;
 }
 
 CommandHandler::CommandHandler(const CommandHandler &src) : _msg(src._msg), _cmds(src._cmds)
@@ -67,41 +78,26 @@ void CommandHandler::execute(Server& server, Client& client, const std::string &
 	if (input.empty())
 		return;
 	t_msg msg = parse(input);
+	if (msg.command == "CAP")
+		return;
 	if (!client.isRegistered() && msg.command != "PASS" && msg.command != "NICK" && msg.command != "USER")
 	{
 		sendError(client, "451", ":You have not registered");
 		return;
 	}
-	bool wasRegistered = client.isRegistered();
-	if (msg.command == "PASS")
-		handlePass(server, client, msg);
-	else if (msg.command == "NICK")
-		handleNick(server, client, msg);
-	else if (msg.command == "USER")
-		handleUser(server, client, msg);
-	else if (msg.command == "JOIN")
-		handleJoin(server, client, msg);
-	else if (msg.command == "PART")
-		handlePart(server, client, msg);
-	else if (msg.command == "PRIVMSG")
-		handlePrivmsg(server, client, msg);
-	else if (msg.command == "KICK")
-		handleKick(server, client, msg);
-	else if (msg.command == "INVITE")
-		handleInvite(server, client, msg);
-	else if (msg.command == "TOPIC")
-		handleTopic(server, client, msg);
-	else if (msg.command == "MODE")
-		handleMode(server, client, msg);
-	else if (msg.command == "PING")
-		handlePing(server, client, msg);
-	else if (msg.command == "QUIT")
+	if (msg.command == "QUIT")
 	{
 		handleQuit(server, client, msg);
-		return;	
+		return;
 	}
-	else
+	std::map<std::string, CommandFunc>::iterator it = _cmds.find(msg.command);
+	if (it == _cmds.end())
+	{
 		sendError(client, "421", msg.command + " :Unknown command");
+		return;
+	}
+	bool wasRegistered = client.isRegistered();
+	(this->*(it->second))(server, client, msg);
 	if (!wasRegistered && client.isRegistered())
 		client.addToReceptionBuffer(":ircserv 001 " + client.get_nickname() + " :Welcome to the IRC Network\r\n");
 }
@@ -225,7 +221,7 @@ void CommandHandler::handleJoin(Server& server, Client& client, const t_msg &msg
 		/*vérifier la key*/
 		if(!channel->getKey().empty() && channel->getKey() != key)
 		{
-        sendError(client, "475", channelName + " :Cannot join channel (+k)"); 
+		sendError(client, "475", channelName + " :Cannot join channel (+k)"); 
 			return;
 		}
 		/*vérifier la limite users*/
@@ -476,7 +472,7 @@ void CommandHandler::handleInvite(Server& server, Client& client, const t_msg &m
 		return;
 	}
 	/*Si client membre mais pas operateur, message d'erreur*/
-	if (channel->isInviteOnly() && !channel->isOperator(client.get_fd()))
+	if (!channel->isOperator(client.get_fd()))
 	{
 		sendError(client, "482", channelName + " :You're not channel operator");
 		return;
@@ -535,7 +531,7 @@ void CommandHandler::handleTopic(Server& server, Client& client, const t_msg &ms
 		sendError(client, "442", channelName + " :You're not on that channel");
 		return;
 	}
-	if(msg.params.find(":") == std::string::npos)
+	if (space == std::string::npos || space + 1 == msg.params.size())
 	{
 		if (channel->getTopic().empty())
 			client.addToReceptionBuffer(":ircserv 331 " + client.get_nickname() + " " + channelName + " :No topic is set\r\n");
