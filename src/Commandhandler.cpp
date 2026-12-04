@@ -6,12 +6,13 @@
 /*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/26 13:18:25 by gbenaroc          #+#    #+#             */
-/*   Updated: 2026/12/04 18:27:58 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/04 18:40:30 by gbenaroc         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../inc/CommandHandler.hpp"
 #include "../inc/Server.hpp"
+#include "../inc/Replies.hpp"
 #include <cstdlib>
 
 CommandHandler::CommandHandler()
@@ -60,12 +61,12 @@ static Channel* getMemberChannel(Server &server, Client &client, const std::stri
 	Channel* channel = server.getChannel(channelName);
 	if (!channel)
 	{
-		sendError(client, "403", channelName + " :No such channel");
+		sendError(client, ERR_NOSUCHCHANNEL, channelName + " :No such channel");
 		return NULL;
 	}
 	if (!channel->isMember(client.get_fd()))
 	{
-		sendError(client, "442", channelName + " :You're not on that channel");
+		sendError(client, ERR_NOTONCHANNEL, channelName + " :You're not on that channel");
 		return NULL;
 	}
 	return channel;
@@ -75,7 +76,7 @@ static bool checkOperator(Client &client, Channel *channel)
 {
 	if (channel->isOperator(client.get_fd()))
 		return true;
-	sendError(client, "482", channel->getName() + " :You're not channel operator");
+	sendError(client, ERR_CHANOPRIVSNEEDED, channel->getName() + " :You're not channel operator");
 	return false;
 }
 
@@ -106,7 +107,7 @@ void CommandHandler::execute(Server& server, Client& client, const std::string &
 		return;
 	if (!client.isRegistered() && msg.command != "PASS" && msg.command != "NICK" && msg.command != "USER")
 	{
-		sendError(client, "451", ":You have not registered");
+		sendError(client, ERR_NOTREGISTERED, ":You have not registered");
 		return;
 	}
 	if (msg.command == "QUIT")
@@ -117,7 +118,7 @@ void CommandHandler::execute(Server& server, Client& client, const std::string &
 	std::map<std::string, CommandFunc>::iterator it = _cmds.find(msg.command);
 	if (it == _cmds.end())
 	{
-		sendError(client, "421", msg.command + " :Unknown command");
+		sendError(client, ERR_UNKNOWNCOMMAND, msg.command + " :Unknown command");
 		return;
 	}
 	bool wasRegistered = client.isRegistered();
@@ -130,17 +131,17 @@ void CommandHandler::handlePass(Server& server, Client& client, const t_msg &msg
 {
 	if (client.isRegistered())
 	{
-		sendError(client, "462", ":You may not reregister");
+		sendError(client, ERR_ALREADYREGISTERED, ":You may not reregister");
 		return;
 	}
 	if (msg.params == "")
 	{
-		sendError(client, "461", "PASS :Not enough parameters");
+		sendError(client, ERR_NEEDMOREPARAMS, "PASS :Not enough parameters");
 		return;
 	}
 	if (server.getPassword() != msg.params)
 	{
-		sendError(client, "464", ":Password incorrect");
+		sendError(client, ERR_PASSWDMISMATCH, ":Password incorrect");
 		return;
 	}		
 	client.set_password(msg.params);
@@ -151,17 +152,17 @@ void CommandHandler::handleNick(Server& server, Client& client, const t_msg &msg
 {	
 	if (msg.params == "")
 	{
-		sendError(client, "431", ":No nickname given");
+		sendError(client, ERR_NONICKNAMEGIVEN, ":No nickname given");
 		return;
 	}
 	if(!server.isValideNickname(msg.params))
 	{
-		sendError(client, "432", msg.params + " :Erroneous nickname");
+		sendError(client, ERR_ERRONEUSNICKNAME, msg.params + " :Erroneous nickname");
 		return;
 	}	
 	if (server.isNickInUse(msg.params))
 	{
-		sendError(client, "433", msg.params + " :Nickname is already in use");
+		sendError(client, ERR_NICKNAMEINUSE, msg.params + " :Nickname is already in use");
 		return;
 	}
 	//informe les autres users d'un changement de nickname
@@ -180,12 +181,12 @@ void CommandHandler::handleUser(Server& server, Client& client, const t_msg &msg
 	(void)server;
 	if (msg.params == "")
 	{
-		sendError(client, "461", "USER :Not enough parameters");
+		sendError(client, ERR_NEEDMOREPARAMS, "USER :Not enough parameters");
 		return;
 	}
 	if (client.isRegistered())
 	{
-		sendError(client, "462", ":You may not reregister");
+		sendError(client, ERR_ALREADYREGISTERED, ":You may not reregister");
 		return;
 	}
 
@@ -204,12 +205,12 @@ void CommandHandler::handleJoin(Server& server, Client& client, const t_msg &msg
 {
 	if (msg.params == "")
 	{
-		sendError(client, "461", "JOIN :Not enough parameters");
+		sendError(client, ERR_NEEDMOREPARAMS, "JOIN :Not enough parameters");
 		return;
 	}
 	if (msg.params[0] != '#')
 	{
-		sendError(client, "403", msg.params + " :No such channel");
+		sendError(client, ERR_NOSUCHCHANNEL, msg.params + " :No such channel");
 		return;
 	}
 	
@@ -239,19 +240,19 @@ void CommandHandler::handleJoin(Server& server, Client& client, const t_msg &msg
 		/*vérifier si le mode i(nvite) est actif*/
 		if(channel->isInviteOnly() && !channel->isInvited(client.get_fd()))
 		{
-			sendError(client, "473", channelName + " :Cannot join channel (+i)");
+			sendError(client, ERR_INVITEONLYCHAN, channelName + " :Cannot join channel (+i)");
 			return;
 		}
 		/*vérifier la key*/
 		if(!channel->getKey().empty() && channel->getKey() != key)
 		{
-		sendError(client, "475", channelName + " :Cannot join channel (+k)"); 
+		sendError(client, ERR_BADCHANNELKEY, channelName + " :Cannot join channel (+k)"); 
 			return;
 		}
 		/*vérifier la limite users*/
 		if(channel->getUserLimit() > 0 && channel->getClientCount() >= channel->getUserLimit())
 		{
-			sendError(client, "471", channelName + " :Cannot join channel (+l)");
+			sendError(client, ERR_CHANNELISFULL, channelName + " :Cannot join channel (+l)");
 			return;
 		}
 		channel->addMember(client.get_fd(),&client);
@@ -272,12 +273,12 @@ void CommandHandler::handlePart(Server& server, Client& client, const t_msg &msg
 {
 	if (msg.params == "")
 	{
-		sendError(client, "461", "PART :Not enough parameters");
+		sendError(client, ERR_NEEDMOREPARAMS, "PART :Not enough parameters");
 		return;
 	}
 	if (msg.params[0] != '#')
 	{
-		sendError(client, "403", msg.params + " :No such channel");
+		sendError(client, ERR_NOSUCHCHANNEL, msg.params + " :No such channel");
 		return;
 	}
 	
@@ -312,7 +313,7 @@ void CommandHandler::handlePrivmsg(Server& server, Client& client, const t_msg &
 {
 	if (msg.params == "")
 	{
-		sendError(client, "411", "PRIVMSG :No recipient given (PRIVMSG)");
+		sendError(client, ERR_NORECIPIENT, "PRIVMSG :No recipient given (PRIVMSG)");
 		return;
 	}
 	
@@ -330,7 +331,7 @@ void CommandHandler::handlePrivmsg(Server& server, Client& client, const t_msg &
 	//Message vide
 	if (message.empty())
 	{
-		sendError(client, "412", ":No text to send");
+		sendError(client, ERR_NOTEXTTOSEND, ":No text to send");
 		return;
 	}
 	/*destinataire channel*/
@@ -348,7 +349,7 @@ void CommandHandler::handlePrivmsg(Server& server, Client& client, const t_msg &
 		Client* target = server.getClientByNickName(targetName);
 		if(!target)
 		{
-			sendError(client, "401", targetName + " :No such nick");
+			sendError(client, ERR_NOSUCHNICK, targetName + " :No such nick");
 			return;
 		}
 		target->addToReceptionBuffer(":" + client.get_nickname() + " PRIVMSG " + targetName + " " + message + "\r\n");
@@ -359,12 +360,12 @@ void CommandHandler::handleKick(Server& server, Client& client, const t_msg &msg
 {
 	if (msg.params == "")
 	{
-		sendError(client, "461", "KICK :Not enough parameters");
+		sendError(client, ERR_NEEDMOREPARAMS, "KICK :Not enough parameters");
 		return;
 	}
 	if (msg.params[0] != '#')
 	{
-		sendError(client, "403", msg.params + " :No such channel");
+		sendError(client, ERR_NOSUCHCHANNEL, msg.params + " :No such channel");
 		return;
 	}
 	
@@ -376,7 +377,7 @@ void CommandHandler::handleKick(Server& server, Client& client, const t_msg &msg
 	size_t spaceOne = msg.params.find(" ");
 	if (spaceOne == std::string::npos)
 	{
-		sendError(client, "461", "KICK :Not enough parameters");
+		sendError(client, ERR_NEEDMOREPARAMS, "KICK :Not enough parameters");
 		return;
 	}
 	
@@ -402,12 +403,12 @@ void CommandHandler::handleKick(Server& server, Client& client, const t_msg &msg
 	Client* target = server.getClientByNickName(targetName);
 	if(!target)
 	{
-		sendError(client, "401", targetName + " :No such nick");
+		sendError(client, ERR_NOSUCHNICK, targetName + " :No such nick");
 		return;
 	}
 	if (!channel->isMember(target->get_fd()))
 	{
-		sendError(client, "441", targetName + " " + channelName + " :They aren't on that channel");
+		sendError(client, ERR_USERNOTINCHANNEL, targetName + " " + channelName + " :They aren't on that channel");
 		return;
 	}
 	
@@ -426,7 +427,7 @@ void CommandHandler::handleInvite(Server& server, Client& client, const t_msg &m
 {
 	if (msg.params == "")
 	{
-		sendError(client, "461", "INVITE :Not enough parameters");
+		sendError(client, ERR_NEEDMOREPARAMS, "INVITE :Not enough parameters");
 		return;
 	}
 
@@ -437,7 +438,7 @@ void CommandHandler::handleInvite(Server& server, Client& client, const t_msg &m
 
 	if (space == std::string::npos)
 	{
-		sendError(client, "461", "INVITE :Not enough parameters");
+		sendError(client, ERR_NEEDMOREPARAMS, "INVITE :Not enough parameters");
 		return;
 	}
 	targetName = msg.params.substr(0, space);
@@ -450,12 +451,12 @@ void CommandHandler::handleInvite(Server& server, Client& client, const t_msg &m
 	Client* target = server.getClientByNickName(targetName);
 	if(!target)
 	{
-		sendError(client, "401", targetName + " :No such nick");
+		sendError(client, ERR_NOSUCHNICK, targetName + " :No such nick");
 		return;
 	}
 	if (channel->isMember(target->get_fd()))
 	{
-		sendError(client, "443", targetName + " " + channelName + " :is already on channel");
+		sendError(client, ERR_USERONCHANNEL, targetName + " " + channelName + " :is already on channel");
 		return;
 	}
 	
@@ -469,7 +470,7 @@ void CommandHandler::handleTopic(Server& server, Client& client, const t_msg &ms
 {
 	if (msg.params == "")
 	{
-		sendError(client, "461", "TOPIC :Not enough parameters");
+		sendError(client, ERR_NEEDMOREPARAMS, "TOPIC :Not enough parameters");
 		return;
 	}
 
@@ -513,12 +514,12 @@ void CommandHandler::handleMode(Server& server, Client& client, const t_msg &msg
 {
 	if (msg.params == "")
 	{
-		sendError(client, "461", "MODE :Not enough parameters");
+		sendError(client, ERR_NEEDMOREPARAMS, "MODE :Not enough parameters");
 		return;
 	}
 	if (msg.params[0] != '#')
 	{
-		sendError(client, "403", msg.params + " :No such channel");
+		sendError(client, ERR_NOSUCHCHANNEL, msg.params + " :No such channel");
 		return;
 	}
 
@@ -578,7 +579,7 @@ void CommandHandler::handleMode(Server& server, Client& client, const t_msg &msg
 	else if (mode == "-o")
 		modeOperator(server, client, channel, false, param);
 	else
-		sendError(client, "472", mode + " :is unknown mode char");
+		sendError(client, ERR_UNKNOWNMODE, mode + " :is unknown mode char");
 }
 
 void CommandHandler::modeKey(Client& client, Channel* channel, bool adding, const std::string &param)
@@ -587,7 +588,7 @@ void CommandHandler::modeKey(Client& client, Channel* channel, bool adding, cons
 	{
 		if (param.empty())
 		{
-			sendError(client, "461", "MODE :Not enough parameters");
+			sendError(client, ERR_NEEDMOREPARAMS, "MODE :Not enough parameters");
 			return;
 		}
 		channel->setKey(param);
@@ -607,7 +608,7 @@ void CommandHandler::modeLimit(Client& client, Channel* channel, bool adding, co
 		int limit = atoi(param.c_str());
 		if (param.empty() || limit <= 0)
 		{
-			sendError(client, "461", "MODE :Not enough parameters");
+			sendError(client, ERR_NEEDMOREPARAMS, "MODE :Not enough parameters");
 			return;
 		}
 		channel->setUserLimit(limit);
@@ -624,18 +625,18 @@ void CommandHandler::modeOperator(Server& server, Client& client, Channel* chann
 {
 	if (param.empty())
 	{
-		sendError(client, "461", "MODE :Not enough parameters");
+		sendError(client, ERR_NEEDMOREPARAMS, "MODE :Not enough parameters");
 		return;
 	}
 	Client* target = server.getClientByNickName(param);
 	if (!target)
 	{
-		sendError(client, "401", param + " :No such nick");
+		sendError(client, ERR_NOSUCHNICK, param + " :No such nick");
 		return;
 	}
 	if (!channel->isMember(target->get_fd()))
 	{
-		sendError(client, "441", param + " " + channel->getName() + " :They aren't on that channel");
+		sendError(client, ERR_USERNOTINCHANNEL, param + " " + channel->getName() + " :They aren't on that channel");
 		return;
 	}
 	if (adding)
@@ -662,7 +663,7 @@ void CommandHandler::handlePing(Server& server, Client& client, const t_msg &msg
 	(void)server;
 	if (msg.params == "")
 	{
-		sendError(client, "461", "PING :Not enough parameters");
+		sendError(client, ERR_NEEDMOREPARAMS, "PING :Not enough parameters");
 		return;
 	}
 	client.addToReceptionBuffer(":ircserv PONG " + msg.params + "\r\n");	
