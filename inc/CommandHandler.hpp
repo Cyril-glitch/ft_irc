@@ -6,7 +6,7 @@
 /*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 17:02:59 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/12/04 17:55:30 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/04 18:01:09 by gbenaroc         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -62,6 +62,7 @@ class CommandHandler
 		void handlePing(Server& server, Client& client, const t_msg &msg);
 		void modeKey(Client& client, Channel* channel, bool adding, const std::string &param);
 		void modeLimit(Client& client, Channel* channel, bool adding, const std::string &param);
+		void modeOperator(Server& server, Client& client, Channel* channel, bool adding, const std::string &param);
 };
 
 #endif

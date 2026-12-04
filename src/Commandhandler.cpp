@@ -6,7 +6,7 @@
 /*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/26 13:18:25 by gbenaroc          #+#    #+#             */
-/*   Updated: 2026/12/04 17:56:50 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/04 18:02:19 by gbenaroc         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -637,54 +637,10 @@ void CommandHandler::handleMode(Server& server, Client& client, const t_msg &msg
 		modeLimit(client, channel, true, param);
 	else if (mode == "-l")
 		modeLimit(client, channel, false, param);
-	else if (mode == "+o")
-	{
-		if (param.empty())
-		{
-			sendError(client, "461", "MODE :Not enough parameters");
-			return;
-		}
-		else
-		{
-			Client* target = server.getClientByNickName(param);
-			if(!target)
-			{
-				sendError(client, "401", param + " :No such nick");
-				return;
-			}
-			if(!channel->isMember(target->get_fd()))
-			{
-				sendError(client, "441", param + " " + channelName + " :They aren't on that channel");
-				return;
-			}
-			channel->addOperator(target->get_fd(),target);
-			channel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + " " + param + "\r\n");
-		}
-	}
+		else if (mode == "+o")
+		modeOperator(server, client, channel, true, param);
 	else if (mode == "-o")
-	{
-		if (param.empty())
-		{
-			sendError(client, "461", "MODE :Not enough parameters");
-			return;
-		}
-		else
-		{
-			Client* target = server.getClientByNickName(param);
-			if(!target)
-			{
-				sendError(client, "401", param + " :No such nick");
-				return;
-			}
-			if(!channel->isMember(target->get_fd()))
-			{
-				sendError(client, "441", param + " " + channelName + " :They aren't on that channel");
-				return;
-			}
-			channel->removeOperator(target->get_fd());
-			channel->broadcast(":" + client.get_nickname() + " MODE " + channelName + " " + mode + " " + param + "\r\n");
-		}
-	}
+		modeOperator(server, client, channel, false, param);
 	else
 		sendError(client, "472", mode + " :is unknown mode char");
 }
@@ -726,6 +682,31 @@ void CommandHandler::modeLimit(Client& client, Channel* channel, bool adding, co
 		channel->setUserLimit(0);
 		channel->broadcast(":" + client.get_nickname() + " MODE " + channel->getName() + " -l\r\n");
 	}
+}
+
+void CommandHandler::modeOperator(Server& server, Client& client, Channel* channel, bool adding, const std::string &param)
+{
+	if (param.empty())
+	{
+		sendError(client, "461", "MODE :Not enough parameters");
+		return;
+	}
+	Client* target = server.getClientByNickName(param);
+	if (!target)
+	{
+		sendError(client, "401", param + " :No such nick");
+		return;
+	}
+	if (!channel->isMember(target->get_fd()))
+	{
+		sendError(client, "441", param + " " + channel->getName() + " :They aren't on that channel");
+		return;
+	}
+	if (adding)
+		channel->addOperator(target->get_fd(), target);
+	else
+		channel->removeOperator(target->get_fd());
+	channel->broadcast(":" + client.get_nickname() + " MODE " + channel->getName() + (adding ? " +o " : " -o ") + param + "\r\n");
 }
 
 void CommandHandler::handlePing(Server& server, Client& client, const t_msg &msg)
