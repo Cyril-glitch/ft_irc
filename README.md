@@ -6,7 +6,7 @@
 
 **An IRC server written in C++98**
 
-Non-blocking sockets · a single `poll()` loop · tested with WeeChat
+Non-blocking sockets · a single `poll()` loop · tested with HexChat
 
 </div>
 
@@ -25,7 +25,7 @@ Non-blocking sockets · a single `poll()` loop · tested with WeeChat
 		- [Build](#build)
 		- [Run](#run)
 	- [Usage examples](#usage-examples)
-		- [With the reference client (WeeChat)](#with-the-reference-client-weechat)
+		- [With the reference client (HexChat)](#with-the-reference-client-hexchat)
 		- [With netcat](#with-netcat)
 		- [Testing partial data](#testing-partial-data)
 		- [Channel moderation](#channel-moderation)
@@ -107,6 +107,8 @@ Modes are changed one at a time, for example `MODE #general +i`, then `MODE #gen
 
 - A C++ compiler (`c++`) that supports the C++98 standard
 - `make`
+- [HexChat](https://hexchat.github.io/), the reference client, to test the server
+  (for example `sudo apt install hexchat` on Debian/Ubuntu, `sudo dnf install hexchat` on Fedora/Red Hat)
 
 ### Build
 
@@ -142,14 +144,18 @@ Stop the server with `Ctrl+C`.
 
 ## Usage examples
 
-### With the reference client (WeeChat)
+### With the reference client (HexChat)
+
+Start HexChat, close the network list, then type in the input bar:
 
 ```text
-/server add ft_irc 127.0.0.1/6667 -notls -password=mypassword -nicks=alice
-/connect ft_irc
+/nick alice
+/server 127.0.0.1 6667 mypassword
 /join #general
 Hello everyone
 ```
+
+To open a second client, start another HexChat with its own configuration folder: `hexchat -d /tmp/bob`.
 
 ### With netcat
 
@@ -248,7 +254,7 @@ KICK #general bob :bye       eject bob
 
 ### Tools used for testing
 
-- [WeeChat](https://weechat.org/doc/) (reference client)
+- [HexChat](https://hexchat.readthedocs.io/) (reference client)
 - `nc` (netcat)
 
 ### Use of AI
