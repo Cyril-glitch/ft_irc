@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Commandhandler.cpp                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
+/*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/26 13:18:25 by gbenaroc          #+#    #+#             */
-/*   Updated: 2026/12/07 18:23:58 by cycolonn         ###   ########.fr       */
+/*   Updated: 2026/12/07 19:04:47 by gbenaroc         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,6 +28,7 @@ CommandHandler::CommandHandler()
 	_cmds["TOPIC"] = &CommandHandler::handleTopic;
 	_cmds["MODE"] = &CommandHandler::handleMode;
 	_cmds["PING"] = &CommandHandler::handlePing;
+	_cmds["WHO"] = &CommandHandler::handleWho;
 }
 
 CommandHandler::CommandHandler(const CommandHandler &src) : _msg(src._msg), _cmds(src._cmds)
@@ -536,7 +537,7 @@ void CommandHandler::handleMode(Server& server, Client& client, const t_msg &msg
 		return;
 	
 	/*Mode?*/
-	if (spaceOne == std::string::npos)
+	if (spaceOne == std::string::npos || msg.params.find_first_not_of(' ', spaceOne) == std::string::npos)
 	{
 		client.addToReceptionBuffer(":ircserv 324 " + client.get_nickname() + " " + channelName + " " + channel->getModeString() + "\r\n");
 		return;
@@ -680,4 +681,15 @@ void CommandHandler::handleQuit(Server& server, Client& client, const t_msg &msg
 	if(!reason.empty() && reason[0] == ':')
 		reason = reason.substr(1);
 	server.disconnectClient(client.get_fd(), &client,reason);
+}
+
+
+void CommandHandler::handleWho(Server& server, Client& client, const t_msg &msg)
+{
+	(void)server;
+	std::string mask = msg.params;
+	size_t space = mask.find(' ');
+	if (space != std::string::npos)
+		mask = mask.substr(0, space);
+	client.addToReceptionBuffer(":ircserv 315 " + client.get_nickname() + " " + mask + " :End of WHO list\r\n");
 }

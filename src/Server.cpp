@@ -354,6 +354,8 @@ Client* Server::getClientByFd(int fd)
 Client* Server::getClientByNickName(const std::string &nickname)
 {
 	client_iterator it = _clients.begin();
+	if (nickname.empty())
+		return NULL;
 	while (it != _clients.end())
 	{
 		if (it->second->get_nickname() == nickname)
