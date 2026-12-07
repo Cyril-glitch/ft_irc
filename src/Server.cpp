@@ -134,7 +134,8 @@ void Server::init()
 	createSocket();
 	setSocket();
 	bindSocket();
-	listen(_serverFd, SOMAXCONN);
+	if (listen(_serverFd, SOMAXCONN) == -1)
+		throw(std::runtime_error("Error: listen failed."));
 	addPollFds(_serverFd);
 }
 
@@ -168,7 +169,7 @@ void Server::run()
 	setPollEvents();
 
 	/*Programmme en attente d'evenement sur son socket*/
-	poll(&_pollFds[0], _pollFds.size(), -1);
+	if (poll(&_pollFds[0], _pollFds.size(), -1) == -1) return;
 
 	/*Gere l'arrivee d'un nouveaux client*/
 	if (_pollFds[0].revents & POLLIN)
@@ -320,7 +321,7 @@ bool Server::isValideNickname(std::string nickName)
 	{
 		if (i == 0)
 			if (!(std::isalpha(nickName[i]) || isSpecial(nickName[i]))) return false; 
-		if (!(std::isalnum(nickName[i]) || isSpecial(nickName[i])) || nickName[i] == '-') return false; 
+		if (!(std::isalnum(nickName[i]) || isSpecial(nickName[i])|| nickName[i] == '-')) return false; 
 	}
 	return true;
 }
@@ -421,6 +422,19 @@ void Server::removeFromChannels(int fd, Client *client, const std::string &reaso
 				continue;
 			}
 		}
+        it++;
+    }
+}
+
+void Server::broadcastToChannels(int fd, Client *client, const std::string &oldNick, const std::string &newNick)
+{
+	if (!client) return;
+
+	channel_iterator it = _channels.begin();
+    while (it != _channels.end())
+    {
+        if (it->second->isMember(fd))
+			it->second->broadcast(":" + oldNick + " NICK :" + newNick + "\r\n", fd);
         it++;
     }
 }

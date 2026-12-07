@@ -6,7 +6,7 @@
 /*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 12:22:14 by gbenaroc          #+#    #+#             */
-/*   Updated: 2026/12/03 18:11:06 by cycolonn         ###   ########.fr       */
+/*   Updated: 2026/12/07 18:26:56 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,6 +42,8 @@ Channel& Channel::operator=(const Channel &rhs)
 		_inviteOnly = rhs._inviteOnly;
 		_key = rhs._key;
 		_userLimit = rhs._userLimit;
+		_count = rhs._count;
+		_topicRestricted = rhs._topicRestricted;
 	}
 	return *this;
 }

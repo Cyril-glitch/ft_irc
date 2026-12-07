@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Commandhandler.cpp                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
+/*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/26 13:18:25 by gbenaroc          #+#    #+#             */
-/*   Updated: 2026/12/04 18:40:30 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/07 18:23:58 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -169,8 +169,9 @@ void CommandHandler::handleNick(Server& server, Client& client, const t_msg &msg
 	if (client.isRegistered())
 	{
 		std::string oldNick = client.get_nickname();
-		client.set_nickname(msg.params);
-		client.addToReceptionBuffer(":" + oldNick + " NICK " + msg.params + "\r\n");
+		client.set_nickname(msg.params);	
+		server.broadcastToChannels(client.get_fd(), &client, oldNick, msg.params);
+		client.addToReceptionBuffer(":" + oldNick + " NICK :" + msg.params + "\r\n");
 	}
 	else
 		client.set_nickname(msg.params);

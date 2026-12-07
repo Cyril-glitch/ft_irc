@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
+/*   By: cycolonn <cycolonn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 17:02:59 by cycolonn          #+#    #+#             */
-/*   Updated: 2026/12/04 19:06:03 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/07 17:59:50 by cycolonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -62,6 +62,8 @@ class Server
 		void createChannel(const std::string& name, Client* creator);
 		void removeEmptyChan(const std::string& name);
 		void removeFromChannels(int fd, Client *client,const std::string& reason);
+
+		void broadcastToChannels(int fd, Client *client, const std::string &oldNick, const std::string &newNick);
 
 		void disconnectClient(int fd, Client *client, const std::string &reason);
 
