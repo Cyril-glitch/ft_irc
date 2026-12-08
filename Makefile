@@ -10,7 +10,12 @@ SRC = src/main.cpp \
 	  src/Server.cpp \
 	  src/Client.cpp \
 	  src/Channel.cpp \
-	  src/Commandhandler.cpp 
+	  src/Commandhandler.cpp \
+	  src/CommandUtils.cpp \
+	  src/CmdChannel.cpp \
+	  src/CmdMessage.cpp \
+	  src/CmdOperator.cpp \
+	  src/CmdRegistration.cpp
 
 OBJ = $(addprefix $(OBJ_DIR)/, $(notdir $(SRC:.cpp=.o)))
 
