@@ -10,7 +10,7 @@ SRC = src/main.cpp \
 	  src/Server.cpp \
 	  src/Client.cpp \
 	  src/Channel.cpp \
-	  src/Commandhandler.cpp \
+	  src/CommandHandler.cpp \
 	  src/CommandUtils.cpp \
 	  src/CmdChannel.cpp \
 	  src/CmdMessage.cpp \

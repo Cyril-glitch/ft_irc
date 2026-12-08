@@ -1,7 +1,7 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   Commandhandler.cpp                                 :+:      :+:    :+:   */
+/*   Commandandler.cpp                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
@@ -12,7 +12,7 @@
 
 #include "../inc/CommandHandler.hpp"
 #include "../inc/Server.hpp"
-#include "../inc/Replies.hpp"
+#include "../inc/replies.hpp"
 #include "../inc/CommandUtils.hpp"
 #include <cstdlib>
 
