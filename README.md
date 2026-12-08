@@ -85,7 +85,6 @@ The server only talks to clients. Server-to-server communication is not implemen
 | `MODE` | `MODE <#channel> <+\|-><mode> [parameter]` | Operators to change, members to view |
 
 > `CAP` (capability negotiation, sent by some clients when they connect) is accepted and ignored.
-> Command names are written in upper case.
 
 ### Channel modes
 
@@ -182,13 +181,13 @@ Type a command in several pieces and press `Ctrl+D` between them: `com`, `Ctrl+D
 ### Channel moderation
 
 ```text
-MODE #general +i             invite-only channel
-INVITE bob #general          let bob in
-MODE #general +k secret      set a key
-MODE #general +l 5           limit to 5 users
-MODE #general +o bob         make bob an operator
-TOPIC #general :Welcome      set the topic
-KICK #general bob :bye       eject bob
+MODE #general +i			invite-only channel
+INVITE bob #general			let bob in
+MODE #general +k secret		set a key
+MODE #general +l 5			limit to 5 users
+MODE #general +o bob		make bob an operator
+TOPIC #general :Welcome		set the topic
+KICK #general bob :bye		eject bob
 ```
 
 ---
@@ -229,12 +228,12 @@ KICK #general bob :bye       eject bob
 │   ├── colors.hpp
 │   └── mainUtils.hpp
 └── src/
-    ├── Channel.cpp
-    ├── Client.cpp
-    ├── Commandhandler.cpp
-    ├── Server.cpp
-    ├── main.cpp
-    └── mainUtils.cpp
+	├── Channel.cpp
+	├── Client.cpp
+	├── Commandhandler.cpp
+	├── Server.cpp
+	├── main.cpp
+	└── mainUtils.cpp
 ```
 
 ---
@@ -259,7 +258,7 @@ KICK #general bob :bye       eject bob
 
 ### Use of AI
 
-AI (Claude, by Anthropic) was used as a learning and review tool, not to write the project in our place:
+AI was used as a learning and review tool, not to write the project in our place:
 
 | Task | How AI helped |
 |---|---|
