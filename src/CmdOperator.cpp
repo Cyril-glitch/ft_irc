@@ -6,13 +6,13 @@
 /*   By: gbenaroc <gbenaroc@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/08 11:48:23 by gbenaroc          #+#    #+#             */
-/*   Updated: 2026/12/08 11:59:45 by gbenaroc         ###   ########.fr       */
+/*   Updated: 2026/12/08 13:01:43 by gbenaroc         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../inc/CommandHandler.hpp"
 #include "../inc/Server.hpp"
-#include "../inc/Replies.hpp"
+#include "../inc/replies.hpp"
 #include "../inc/CommandUtils.hpp"
 #include <cstdlib>
 

@@ -85,6 +85,7 @@ The server only talks to clients. Server-to-server communication is not implemen
 | `MODE` | `MODE <#channel> <+\|-><mode> [parameter]` | Operators to change, members to view |
 
 > `CAP` (capability negotiation, sent by some clients when they connect) is accepted and ignored.
+> > Command names are case-insensitive (`join` works like `JOIN`).
 
 ### Channel modes
 
@@ -198,7 +199,7 @@ KICK #general bob :bye		eject bob
 - **One input buffer per client.** Data received with `recv()` is appended to the client's buffer. Each complete line is extracted and executed, so a command split into several packets is handled correctly.
 - **One output buffer per client.** Replies are queued and sent when the socket is ready. Only the bytes actually sent are removed from the buffer, so a slow client never blocks the others.
 - **Command table.** `CommandHandler` stores each command name in a `std::map` that points to the member function handling it. `execute()` looks the command up in this table instead of using a long chain of `if`. `QUIT` is handled separately, because it deletes the client.
-- **Shared checks and named error codes.** Two small helpers check that a channel exists, that the client is a member, and that the client is an operator. Error numbers are named constants in `Replies.hpp` (for example `ERR_NOSUCHCHANNEL`).
+- **Shared checks and named error codes.** `CommandUtils` holds three helpers used by every command: `sendError`, `getMemberChannel` (the channel exists and the client is a member) and `checkOperator`. Error numbers are named constants in `replies.hpp` (for example `ERR_NOSUCHCHANNEL`).
 - **No decision based on `errno`** after `recv()` or `send()`: a result less than or equal to zero disconnects the client.
 - **Clean disconnection.** When a client leaves (`QUIT`, network error), it is removed from every channel and from every invitation list, the other members are informed, and empty channels are deleted.
 
@@ -223,17 +224,23 @@ KICK #general bob :bye		eject bob
 │   ├── Channel.hpp
 │   ├── Client.hpp
 │   ├── CommandHandler.hpp
-│   ├── Replies.hpp
+│   ├── CommandUtils.hpp
 │   ├── Server.hpp
 │   ├── colors.hpp
-│   └── mainUtils.hpp
+│   ├── mainUtils.hpp
+│   └── replies.hpp
 └── src/
-	├── Channel.cpp
-	├── Client.cpp
-	├── Commandhandler.cpp
-	├── Server.cpp
-	├── main.cpp
-	└── mainUtils.cpp
+    ├── Channel.cpp
+    ├── Client.cpp
+    ├── CmdChannel.cpp
+    ├── CmdMessage.cpp
+    ├── CmdOperator.cpp
+    ├── CmdRegistration.cpp
+    ├── CommandHandler.cpp
+    ├── CommandUtils.cpp
+    ├── Server.cpp
+    ├── main.cpp
+    └── mainUtils.cpp
 ```
 
 ---
